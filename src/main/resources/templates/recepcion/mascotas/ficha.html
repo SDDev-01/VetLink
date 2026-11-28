@@ -16,7 +16,7 @@
     <section class="container">
         <div class="vl-section vl-section-active">
             <div class="vl-section-head">
-                <div><h1 th:text="${mascota.nombre}">Mascota</h1>
+                <div><h1><i class="fas fa-paw vl-ico" aria-hidden="true"></i><span th:text="${mascota.nombre}">Mascota</span></h1>
                     <p>Consulta de datos. Recepción solo puede actualizar el peso; la información clínica la registra el veterinario.</p></div>
                 <a th:href="@{/recepcion/mascotas}" class="vl-btn vl-btn-ghost"><i class="fas fa-arrow-left" aria-hidden="true"></i> Mascotas</a>
             </div>

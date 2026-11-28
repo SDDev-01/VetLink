@@ -19,7 +19,7 @@
     <section class="container">
         <div class="vl-section vl-section-active">
             <div class="vl-section-head">
-                <div><h1>Agendar cita</h1><p th:text="'En ' + ${veterinaria.nombre}">Veterinaria</p></div>
+                <div><h1><i class="fas fa-calendar-plus vl-ico" aria-hidden="true"></i>Agendar cita</h1><p th:text="'En ' + ${veterinaria.nombre}">Veterinaria</p></div>
                 <div class="vl-section-actions">
                     <a th:href="@{/agenda}" class="vl-btn vl-btn-ghost"><i class="fas fa-calendar-alt" aria-hidden="true"></i> Citas de la clínica</a>
                     <a th:href="@{/reportes/citas}" class="vl-btn vl-btn-ghost"><i class="fas fa-chart-column" aria-hidden="true"></i> Reporte de citas</a>

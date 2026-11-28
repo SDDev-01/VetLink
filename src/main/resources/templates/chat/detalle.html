@@ -16,7 +16,7 @@
     <section class="container">
         <div class="vl-section vl-section-active">
             <div class="vl-section-head">
-                <div><h1 th:text="${tituloChat}">Contacto</h1>
+                <div><h1><i class="fas fa-comment-medical vl-ico" aria-hidden="true"></i><span th:text="${tituloChat}">Contacto</span></h1>
                     <p th:text="${contacto.nombre} + ' ' + ${contacto.apellido}"></p></div>
                 <a class="vl-btn vl-btn-ghost" th:href="@{/chat}"><i class="fas fa-arrow-left" aria-hidden="true"></i> Conversaciones</a>
             </div>

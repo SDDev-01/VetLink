@@ -19,7 +19,7 @@
     <section class="container">
         <div class="vl-section vl-section-active">
             <div class="vl-section-head">
-                <div><h1>Mascotas</h1><p>Mascotas atendidas en tu veterinaria.</p></div>
+                <div><h1><i class="fas fa-paw vl-ico" aria-hidden="true"></i>Mascotas</h1><p>Mascotas atendidas en tu veterinaria.</p></div>
                 <div class="vl-section-actions">
                     <a th:href="@{/recepcion/mascotas/nueva}" class="vl-btn vl-btn-primary"><i class="fas fa-plus"></i> Registrar mascota</a>
                 </div>
@@ -50,7 +50,7 @@
                 </div>
             </div>
             <div class="vl-empty" th:if="${#lists.isEmpty(mascotas)}">
-                <i class="fas fa-dog"></i>
+                <i class="fas fa-paw" aria-hidden="true"></i>
                 <h4>Sin mascotas todavía</h4>
                 <p>Las mascotas aparecen aquí cuando tienen una cita registrada en tu veterinaria, o cuando las registras tú misma.</p>
             </div>

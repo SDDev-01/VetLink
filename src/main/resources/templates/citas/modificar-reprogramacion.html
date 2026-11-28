@@ -17,7 +17,7 @@
         <div class="vl-section vl-section-active">
             <div class="vl-section-head">
                 <div>
-                    <h1>Elegir otro horario</h1>
+                    <h1><i class="fas fa-calendar-days vl-ico" aria-hidden="true"></i>Elegir otro horario</h1>
                     <p th:text="${cita.mascota.nombre} + ' · ' + ${cita.servicio.nombreServicio} + ' · ' + ${cita.veterinaria.nombre}"></p>
                 </div>
                 <a th:href="@{'/citas/' + ${cita.idCita}}" class="vl-btn vl-btn-ghost"><i class="fas fa-arrow-left" aria-hidden="true"></i> Volver a la cita</a>

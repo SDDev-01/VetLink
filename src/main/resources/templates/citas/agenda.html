@@ -17,7 +17,7 @@
         <div class="vl-section vl-section-active">
             <div class="vl-section-head">
                 <div>
-                    <h1 th:text="${usuario.rol.name() == 'VETERINARIO'} ? 'Mi agenda clínica' : 'Agenda de la clínica'">Agenda</h1>
+                    <h1><i class="fas fa-calendar-days vl-ico" aria-hidden="true"></i><span th:text="${usuario.rol.name() == 'VETERINARIO'} ? 'Mi agenda clínica' : 'Agenda de la clínica'">Agenda</span></h1>
                     <p th:if="${usuario.rol.name() == 'RECEPCIONISTA'}">Los cupos se generan automáticamente desde los horarios aprobados del equipo.</p>
                     <p th:unless="${usuario.rol.name() == 'RECEPCIONISTA'}">Selecciona un día para ver sus citas. Abre una cita para iniciar la atención.</p>
                 </div>
@@ -110,7 +110,7 @@ document.addEventListener('DOMContentLoaded', function () {
             return x.fecha === dia && (x.estado !== 'DISPONIBLE' || (verCupos && verCupos.checked));
         }).sort(function (a, b) { return a.hora < b.hora ? -1 : 1; });
         lista.innerHTML = items.length ? items.map(tarjeta).join('')
-            : '<div class="vl-empty-state"><i class="fas fa-mug-hot" aria-hidden="true"></i>Sin citas para este día.</div>';
+            : '<div class="vl-empty-state"><i class="fas fa-calendar-check" aria-hidden="true"></i>Sin citas para este día.</div>';
     }
 
     var cal = VlCalendarLite.render('agenda-calendar', { marks: marcas, initialDate: new Date(VL_DIA_INICIAL + 'T00:00:00'), onSelectDay: pintarDia });

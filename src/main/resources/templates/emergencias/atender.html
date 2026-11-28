@@ -16,7 +16,7 @@
     <section class="container">
         <div class="vl-section vl-section-active">
             <div class="vl-section-head">
-                <div><h1 th:text="'Atención de emergencia · ' + ${e.mascota.nombre}">Atender emergencia</h1>
+                <div><h1><i class="fas fa-truck-medical vl-ico" aria-hidden="true"></i><span th:text="'Atención de emergencia · ' + ${e.mascota.nombre}">Atender emergencia</span></h1>
                     <p th:text="'Emergencia #' + ${e.idEmergencia} + ' · ' + ${e.motivo}"></p></div>
                 <a th:href="@{'/emergencias/' + ${e.idEmergencia}}" class="vl-btn vl-btn-ghost"><i class="fas fa-arrow-left" aria-hidden="true"></i> Volver</a>
             </div>

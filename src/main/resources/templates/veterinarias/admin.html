@@ -23,7 +23,7 @@
             <div class="vl-inst-hero">
                 <img class="vl-inst-logo" th:src="@{${logoUrl}}" th:alt="'Logo de ' + ${veterinaria.nombre}">
                 <div class="info">
-                    <h1 th:text="${veterinaria.nombre}">Veterinaria</h1>
+                    <h1><i class="fas fa-house-medical vl-ico" aria-hidden="true"></i><span th:text="${veterinaria.nombre}">Veterinaria</span></h1>
                     <div class="vl-row vl-small vl-muted">
                         <span><i class="fas fa-id-card" aria-hidden="true"></i> NIT <span th:text="${veterinaria.nit}"></span></span>
                         <span th:if="${!#strings.isEmpty(direccion)}"><i class="fas fa-location-dot" aria-hidden="true"></i> <span th:text="${direccion}"></span></span>

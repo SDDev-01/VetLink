@@ -19,7 +19,7 @@
     <section class="container">
         <div class="vl-section vl-section-active">
             <div class="vl-section-head">
-                <div><h1>Reporte de citas</h1><p>Filtra por veterinaria, estado y rango de fechas.</p></div>
+                <div><h1><i class="fas fa-chart-column vl-ico" aria-hidden="true"></i>Reporte de citas</h1><p>Filtra por veterinaria, estado y rango de fechas.</p></div>
                 <div class="vl-section-actions" sec:authorize="hasRole('RECEPCIONISTA')">
                     <a th:href="@{/citas/recepcion/ofertar}" class="vl-btn vl-btn-ghost"><i class="fas fa-clock"></i> Ofertar cupo</a>
                     <a th:href="@{/citas/recepcion/agendar}" class="vl-btn vl-btn-primary"><i class="fas fa-calendar-plus"></i> Agendar cita</a>

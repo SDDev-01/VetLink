@@ -19,7 +19,7 @@
     <section class="container">
         <div class="vl-section vl-section-active" id="section-home">
             <div class="welcome-header reveal active">
-                <h1 th:text="'Hola, ' + ${usuario.nombre} + ' 👋'">Hola</h1>
+                <h1><i class="fas fa-paw vl-ico" aria-hidden="true"></i><span th:text="'Hola, ' + ${usuario.nombre}">Hola</span></h1>
                 <p>¿Qué está pasando con tus mascotas hoy?</p>
             </div>
 
@@ -45,7 +45,7 @@
             <div class="panels-grid">
                 <div class="panel reveal active">
                     <div class="panel-header">
-                        <h3>Calendario</h3>
+                        <h3><i class="fas fa-calendar-days" aria-hidden="true"></i> Calendario de citas</h3>
                         <a th:href="@{/citas/mias}" class="view-all">Ver todas mis citas</a>
                     </div>
                     <div id="mini-calendar"></div>
@@ -54,7 +54,7 @@
 
                 <div class="panel reveal active">
                     <div class="panel-header">
-                        <h3>Mis mascotas</h3>
+                        <h3><i class="fas fa-paw" aria-hidden="true"></i> Mis mascotas</h3>
                         <a th:href="@{/mascotas/nueva}" class="btn-add-modern"><div class="icon-circle"><i class="fas fa-plus"></i></div><span>Agregar</span></a>
                     </div>
                     <div id="home-mascotas-list">
@@ -69,12 +69,12 @@
             </div>
 
             <div class="quick-actions-section">
-                <h3>Accesos rápidos</h3>
+                <h3><i class="fas fa-heart-pulse" aria-hidden="true"></i> Accesos rápidos</h3>
                 <div class="actions-grid">
-                    <a th:href="@{/mascotas}" class="action-btn" style="text-decoration:none;"><i class="fas fa-dog"></i> Mis mascotas</a>
-                    <a th:href="@{/citas/mias}" class="action-btn" style="text-decoration:none;"><i class="fas fa-calendar-plus"></i> Mis citas</a>
-                    <a th:href="@{/directorio}" class="action-btn" style="text-decoration:none;"><i class="fas fa-hospital-user"></i> Buscar veterinaria</a>
-                    <a th:href="@{/emergencias}" class="action-btn emergency" style="text-decoration:none;"><i class="fas fa-exclamation-triangle"></i> Emergencia</a>
+                    <a th:href="@{/mascotas}" class="action-btn" style="text-decoration:none;"><i class="fas fa-paw"></i> Mis mascotas</a>
+                    <a th:href="@{/citas/mias}" class="action-btn" style="text-decoration:none;"><i class="fas fa-calendar-check"></i> Mis citas</a>
+                    <a th:href="@{/directorio}" class="action-btn" style="text-decoration:none;"><i class="fas fa-house-medical"></i> Buscar veterinaria</a>
+                    <a th:href="@{/emergencias}" class="action-btn emergency" style="text-decoration:none;"><i class="fas fa-truck-medical"></i> Emergencia</a>
                 </div>
             </div>
         </div>

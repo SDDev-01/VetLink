@@ -20,7 +20,7 @@
         <div class="vl-section vl-section-active">
             <div class="vl-section-head">
                 <div>
-                    <h1>Reprogramar cita</h1>
+                    <h1><i class="fas fa-calendar-days vl-ico" aria-hidden="true"></i>Reprogramar cita</h1>
                     <p th:text="${cita.mascota != null ? cita.mascota.nombre : 'Cupo'} + ' · ' + ${cita.servicio.nombreServicio}
                                 + ' · actualmente el ' + ${@fmt.fechaCorta(cita.fecha)} + ' a las ' + ${@fmt.hora(cita.hora)}">Cita</p>
                 </div>

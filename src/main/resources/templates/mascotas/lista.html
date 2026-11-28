@@ -19,7 +19,7 @@
     <section class="container">
         <div class="vl-section vl-section-active">
             <div class="vl-section-head">
-                <div><h1>Mis mascotas</h1><p>Registra y consulta la ficha completa de cada una.</p></div>
+                <div><h1><i class="fas fa-paw vl-ico" aria-hidden="true"></i>Mis mascotas</h1><p>Registra y consulta la ficha completa de cada una.</p></div>
                 <div class="vl-section-actions">
                     <a th:href="@{/mascotas/transferencias}" class="vl-btn vl-btn-ghost"><i class="fas fa-right-left" aria-hidden="true"></i> Transferencias</a>
                     <a th:href="@{/mascotas/nueva}" class="vl-btn vl-btn-primary"><i class="fas fa-plus" aria-hidden="true"></i> Agregar mascota</a>
@@ -37,40 +37,42 @@
                     <a th:href="@{/mascotas/transferencias}">Revisar ahora</a></span>
             </div>
 
-            <div class="vl-card-grid" th:if="${not #lists.isEmpty(mascotas)}">
-                <div class="vl-entity-card" th:each="m : ${mascotas}">
-                    <div class="vl-entity-top">
-                        <div class="vl-entity-avatar"><img th:if="${m.fotoUrl != null}" th:src="@{${m.fotoUrl}}" alt=""><i th:if="${m.fotoUrl == null}" class="fas fa-paw" aria-hidden="true"></i></div>
-                        <div>
-                            <div class="vl-entity-name" th:text="${m.nombre}">Nombre</div>
-                            <div class="vl-entity-sub" th:text="${m.especie.nombreEspecie} + ' · ' + ${m.raza.nombreRaza}">Especie</div>
+            <div class="vl-card-grid vl-pet-grid" th:if="${not #lists.isEmpty(mascotas)}">
+                <article class="vl-pet-card" th:each="m : ${mascotas}" th:classappend="${m.fotoUrl == null} ? 'sin-foto'">
+                    <!--/* Capa de fondo: foto a todo el ancho (object-fit: cover) o placeholder con huella, más el degradado. */-->
+                    <div class="vl-pet-media" aria-hidden="true">
+                        <img th:if="${m.fotoUrl != null}" th:src="@{${m.fotoUrl}}" alt="" loading="lazy">
+                        <i th:if="${m.fotoUrl == null}" class="fas fa-paw"></i>
+                    </div>
+                    <span class="vl-badge vl-pet-estado" th:classappend="${m.situacionSegura.clase}" th:text="${m.situacionSegura.etiqueta}"></span>
+                    <div class="vl-pet-body">
+                        <h3 class="vl-pet-nombre" th:text="${m.nombre}">Nombre</h3>
+                        <p class="vl-pet-sub" th:text="${m.especie.nombreEspecie} + ' · ' + ${m.raza.nombreRaza}">Especie</p>
+                        <div class="vl-pet-meta">
+                            <span><i class="fas fa-cake-candles" aria-hidden="true"></i> <span th:text="${m.edadTexto}"></span></span>
+                            <span><i class="fas fa-weight-scale" aria-hidden="true"></i> <span th:text="${m.peso}"></span> kg</span>
+                            <span th:text="${m.genero == 'M' ? '♂ Macho' : '♀ Hembra'}"></span>
                         </div>
-                        <span style="margin-left:auto" class="vl-badge" th:classappend="${m.situacionSegura.clase}" th:text="${m.situacionSegura.etiqueta}"></span>
+                        <div class="vl-alert vl-alert-warn vl-small" style="margin:8px 0 0" th:if="${transferenciasPendientes.containsKey(m.idMascota)}">
+                            <i class="fas fa-hourglass-half" aria-hidden="true"></i>
+                            <span th:text="'Transferencia pendiente a ' + ${transferenciasPendientes.get(m.idMascota).tutorDestino.nombre}"></span>
+                        </div>
+                        <div class="vl-entity-actions">
+                            <a th:href="@{'/mascotas/' + ${m.idMascota}}" class="vl-btn vl-btn-ghost vl-btn-sm"><i class="fas fa-notes-medical" aria-hidden="true"></i> Ficha</a>
+                            <a th:if="${m.agendable}" th:href="@{'/citas/agendar/' + ${m.idMascota}}" class="vl-btn vl-btn-primary vl-btn-sm"><i class="fas fa-calendar-plus" aria-hidden="true"></i> Agendar</a>
+                            <details class="vl-menu" th:if="${m.situacionSegura.name() != 'FALLECIDA'}">
+                                <summary class="vl-btn vl-btn-ghost vl-btn-sm" th:attr="aria-label=${'Más acciones para ' + m.nombre}"><i class="fas fa-ellipsis" aria-hidden="true"></i></summary>
+                                <div th:replace="~{mascotas/acciones :: menu(${m}, ${transferenciasPendientes.containsKey(m.idMascota)})}"></div>
+                            </details>
+                        </div>
                     </div>
-                    <div class="vl-entity-meta">
-                        <span><i class="fas fa-birthday-cake" aria-hidden="true"></i> <span th:text="${m.edadTexto}"></span></span>
-                        <span><i class="fas fa-weight-hanging" aria-hidden="true"></i> <span th:text="${m.peso}"></span> kg</span>
-                        <span th:text="${m.genero == 'M' ? '♂ Macho' : '♀ Hembra'}"></span>
-                    </div>
-                    <div class="vl-alert vl-alert-warn vl-small" style="margin:8px 0 0" th:if="${transferenciasPendientes.containsKey(m.idMascota)}">
-                        <i class="fas fa-hourglass-half" aria-hidden="true"></i>
-                        <span th:text="'Transferencia pendiente a ' + ${transferenciasPendientes.get(m.idMascota).tutorDestino.nombre}"></span>
-                    </div>
-                    <div class="vl-entity-actions">
-                        <a th:href="@{'/mascotas/' + ${m.idMascota}}" class="vl-btn vl-btn-ghost vl-btn-sm"><i class="fas fa-address-card" aria-hidden="true"></i> Ficha</a>
-                        <a th:if="${m.agendable}" th:href="@{'/citas/agendar/' + ${m.idMascota}}" class="vl-btn vl-btn-primary vl-btn-sm"><i class="fas fa-calendar-plus" aria-hidden="true"></i> Agendar</a>
-                        <details class="vl-menu" th:if="${m.situacionSegura.name() != 'FALLECIDA'}">
-                            <summary class="vl-btn vl-btn-ghost vl-btn-sm" th:attr="aria-label=${'Más acciones para ' + m.nombre}"><i class="fas fa-ellipsis" aria-hidden="true"></i></summary>
-                            <div th:replace="~{mascotas/acciones :: menu(${m}, ${transferenciasPendientes.containsKey(m.idMascota)})}"></div>
-                        </details>
-                    </div>
-                </div>
+                </article>
             </div>
 
             <div class="vl-empty" th:if="${#lists.isEmpty(mascotas)}">
-                <i class="fas fa-paw"></i>
+                <i class="fas fa-paw" aria-hidden="true"></i>
                 <h4>No hay mascotas registradas</h4>
-                <p>Registra la primera mascota con el botón "Agregar".</p>
+                <p>Registra la primera mascota con el botón «Agregar mascota».</p>
             </div>
         </div>
     </section>
