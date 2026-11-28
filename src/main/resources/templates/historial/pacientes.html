@@ -14,7 +14,7 @@
 <aside th:replace="~{layout/dashboard-shell :: sidebar('Panel del veterinario', ${navItems}, ${seccionActiva})}"></aside>
 
 <main class="main-content">
-    <header th:replace="~{layout/dashboard-shell :: topbar(${usuario}, 'Buscar pacientes...')}"></header>
+    <header th:replace="~{layout/dashboard-shell :: topbar(${usuario}, 'Buscar pacientes por cédula...')}"></header>
 
     <section class="container">
         <div class="vl-section vl-section-active">
@@ -22,26 +22,56 @@
                 <div><h1><i class="fas fa-stethoscope vl-ico" aria-hidden="true"></i>Pacientes</h1><p>Mascotas que han tenido al menos una cita contigo.</p></div>
             </div>
 
-            <div class="vl-field" style="max-width:320px; margin-bottom:18px;">
-                <input type="text" id="buscarPaciente" placeholder="Buscar por nombre...">
+            <form class="vl-panel vl-busqueda-cedula" th:action="@{/historial/pacientes}" method="get" role="search">
+                <div class="vl-field">
+                    <label for="cedula"><i class="fas fa-id-card vl-ico" aria-hidden="true"></i>Cédula del dueño</label>
+                    <div class="vl-row" style="gap:10px; flex-wrap:wrap;">
+                        <input type="text" id="cedula" name="cedula" th:value="${cedulaIngresada}"
+                               inputmode="numeric" autocomplete="off" maxlength="15"
+                               th:attr="pattern='[0-9]{' + ${cedulaMin} + ',' + ${cedulaMax} + '}',title='Solo números, entre ' + ${cedulaMin} + ' y ' + ${cedulaMax} + ' dígitos'"
+                               placeholder="Ej.: 1012345678" aria-describedby="cedula-ayuda"
+                               th:classappend="${busqueda.error() != null} ? 'is-invalid'"
+                               th:aria-invalid="${busqueda.error() != null} ? 'true' : null"
+                               style="flex:1; min-width:200px; max-width:320px;">
+                        <button type="submit" class="vl-btn vl-btn-primary"><i class="fas fa-magnifying-glass" aria-hidden="true"></i> Buscar</button>
+                        <a th:if="${busqueda.filtrado() or busqueda.error() != null}" th:href="@{/historial/pacientes}" class="vl-btn vl-btn-ghost">Ver todos</a>
+                    </div>
+                    <small id="cedula-ayuda" class="vl-muted">Busca entre tus pacientes por el número de documento del dueño, sin puntos ni espacios.</small>
+                </div>
+            </form>
+
+            <div class="vl-alert vl-alert-err" role="alert" th:if="${busqueda.error() != null}">
+                <i class="fas fa-triangle-exclamation" aria-hidden="true"></i>
+                <span th:text="${busqueda.error()} + ' Se muestran todos tus pacientes.'"></span>
+            </div>
+            <div class="vl-alert vl-alert-info" role="status" th:if="${busqueda.filtrado() and not #lists.isEmpty(pacientes)}">
+                <i class="fas fa-paw" aria-hidden="true"></i>
+                <span th:text="${#lists.size(pacientes) == 1} ? '1 paciente con dueño de cédula ' + ${busqueda.cedula()} + '.' : ${#lists.size(pacientes)} + ' pacientes con dueño de cédula ' + ${busqueda.cedula()} + '.'"></span>
             </div>
 
             <div class="vl-card-grid" id="listaPacientes" th:if="${not #lists.isEmpty(pacientes)}">
-                <div class="vl-entity-card" th:each="m : ${pacientes}" th:data-nombre="${#strings.toLowerCase(m.nombre)}">
+                <div class="vl-entity-card" th:each="m : ${pacientes}">
                     <div class="vl-entity-top">
-                        <div class="vl-entity-avatar"><i class="fas fa-paw"></i></div>
+                        <div class="vl-entity-avatar"><i class="fas fa-paw" aria-hidden="true"></i></div>
                         <div>
                             <div class="vl-entity-name" th:text="${m.nombre}">Nombre</div>
                             <div class="vl-entity-sub" th:text="${m.especie.nombreEspecie} + ' · ' + ${m.raza.nombreRaza}">Especie</div>
+                            <div class="vl-entity-sub" th:text="'Dueño: ' + ${m.tutor.nombre} + ' ' + ${m.tutor.apellido}">Dueño</div>
                         </div>
                     </div>
                     <div class="vl-entity-actions">
-                        <a th:href="@{'/historial/paciente/' + ${m.idMascota}}" class="vl-btn vl-btn-primary vl-btn-sm"><i class="fas fa-address-card"></i> Carpeta médica</a>
+                        <a th:href="@{'/historial/paciente/' + ${m.idMascota}}" class="vl-btn vl-btn-primary vl-btn-sm"><i class="fas fa-notes-medical" aria-hidden="true"></i> Carpeta médica</a>
                     </div>
                 </div>
             </div>
 
-            <div class="vl-empty" th:if="${#lists.isEmpty(pacientes)}">
+            <div class="vl-empty" th:if="${busqueda.filtrado() and #lists.isEmpty(pacientes)}">
+                <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+                <h4>Sin resultados</h4>
+                <p th:text="'No tienes pacientes cuyo dueño tenga la cédula ' + ${busqueda.cedula()} + '. Revisa el número o vuelve a la lista completa.'"></p>
+            </div>
+
+            <div class="vl-empty" th:if="${not busqueda.filtrado() and #lists.isEmpty(pacientes)}">
                 <i class="fas fa-paw" aria-hidden="true"></i>
                 <h4>Sin pacientes todavía</h4>
                 <p>Cuando tengas una cita agendada, la mascota aparecerá aquí.</p>
@@ -49,14 +79,6 @@
         </div>
     </section>
 </main>
-<script>
-    document.getElementById('buscarPaciente').addEventListener('input', function (e) {
-        var q = e.target.value.trim().toLowerCase();
-        document.querySelectorAll('#listaPacientes .vl-entity-card').forEach(function (card) {
-            card.style.display = card.dataset.nombre.includes(q) ? '' : 'none';
-        });
-    });
-</script>
 <div th:replace="~{layout/dashboard-shell :: scripts}"></div>
 </body>
 </html>

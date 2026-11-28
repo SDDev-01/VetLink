@@ -31,6 +31,15 @@ public interface MascotaRepository extends JpaRepository<Mascota, Integer> {
     @Query("select distinct c.mascota from Cita c where c.veterinario.idUsuario = :idVeterinario")
     List<Mascota> buscarConCitaConVeterinario(@Param("idVeterinario") Integer idVeterinario);
 
+    /**
+     * Pacientes del veterinario (misma regla que buscarConCitaConVeterinario: tienen o tuvieron
+     * alguna cita con él) cuyo dueño actual tiene ese número de documento (cédula).
+     */
+    @Query("select distinct c.mascota from Cita c "
+            + "where c.veterinario.idUsuario = :idVeterinario and c.mascota.tutor.numeroDocumento = :documento")
+    List<Mascota> buscarConCitaConVeterinarioPorDocumentoDuenio(@Param("idVeterinario") Integer idVeterinario,
+                                                                @Param("documento") String documento);
+
     @Query("select distinct c.mascota from Cita c where c.veterinario.idUsuario = :idVeterinario and c.estado in :estados")
     List<Mascota> buscarConCitaConVeterinarioYEstados(@Param("idVeterinario") Integer idVeterinario,
                                                      @Param("estados") Collection<EstadoCita> estados);
