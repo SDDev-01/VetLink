@@ -7,6 +7,7 @@
 #   bash scripts/migrate.sh             aplica las migraciones pendientes
 #   bash scripts/migrate.sh --estado    muestra aplicadas y pendientes, sin cambiar nada
 #   bash scripts/migrate.sh --sin-respaldo   no hace el respaldo previo
+#   (cualquiera de ellos con --podman: usa Podman; ver scripts/motor.sh)
 #
 # Dos modos:
 #   * Desde el equipo (Git Bash, Linux, macOS): lanza el servicio «migrate» de Compose,
@@ -42,16 +43,26 @@ error() { printf '[migrate] ERROR: %s\n' "$*" >&2; exit 1; }
 # ---------------------------------------------------------------------
 if [[ "${VETLINK_MIGRATE_EN_CONTENEDOR:-}" != "1" ]]; then
     cd "${RAIZ}"
-    command -v docker >/dev/null 2>&1 || error "No se encontró «docker». Instala Docker Desktop o Docker Engine con el plugin Compose."
-    docker compose version >/dev/null 2>&1 || error "«docker compose» no está disponible."
+    # shellcheck source=motor.sh
+    source "${RAIZ}/scripts/motor.sh"
+    # --podman / --docker eligen el motor y no se pasan al contenedor.
+    args=()
+    for arg in "$@"; do
+        case "${arg}" in
+            --podman|--docker) motor_opcion "${arg}" ;;
+            *) args+=("${arg}") ;;
+        esac
+    done
+    set -- ${args[@]+"${args[@]}"}
+    motor_preparar error
     [[ -f .env ]] || error "No existe el archivo .env en ${RAIZ}. Créalo como indica el README (sección «Variables de entorno»)."
     for var in MYSQL_DATABASE MYSQL_ROOT_PASSWORD MYSQL_SPRING_PASSWORD MYSQL_FAST_PASSWORD; do
         # Solo se comprueba que exista y no esté vacía; nunca se muestra su valor.
         grep -Eq "^${var}=.+" .env || error "Falta ${var} en .env (o está vacía)."
     done
-    info "Ejecutando las migraciones en el contenedor «migrate» (inicia MySQL si hace falta)..."
+    info "Ejecutando las migraciones en el contenedor «migrate» con ${MOTOR_COMPOSE} (inicia MySQL si hace falta)..."
     # -T: sin terminal interactiva (evita errores de TTY en Git Bash).
-    exec docker compose run --rm -T migrate "$@"
+    exec ${MOTOR_COMPOSE} run --rm -T migrate "$@"
 fi
 
 # ---------------------------------------------------------------------
@@ -63,7 +74,7 @@ for arg in "$@"; do
     case "${arg}" in
         --estado) SOLO_ESTADO=1 ;;
         --sin-respaldo) RESPALDAR=0 ;;
-        -h|--help) sed -n '2,32p' "${BASH_SOURCE[0]}"; exit 0 ;;
+        -h|--help) sed -n '2,33p' "${BASH_SOURCE[0]}"; exit 0 ;;
         *) error "Opción desconocida: ${arg} (usa --estado, --sin-respaldo o --help)" ;;
     esac
 done
