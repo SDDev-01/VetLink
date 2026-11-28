@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VetLink | Plataforma Veterinaria Moderna</title>
+    <title>VetLink | Plataforma veterinaria moderna</title>
     <link href="https://fonts.googleapis.com/css2?family=Baloo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
@@ -13,31 +13,162 @@
 <body>
     <nav th:replace="~{layout/navbar :: navbar}"></nav>
 
-    <header class="hero" id="inicio">
-        <div class="hero-container">
-            <div class="hero-text" data-aos="fade-right">
-                <span class="badge"><i class="fas fa-sparkles"></i> Plataforma Veterinaria Moderna</span>
-                <h1>El Cuidado Veterinario del <span>Futuro</span></h1>
-                <p>Conecta con veterinarios profesionales, gestiona el cuidado de tus mascotas y accede a servicios de emergencia las 24 horas. Todo en una sola plataforma intuitiva y moderna.</p>
-                <div class="hero-actions">
-                    <a th:href="@{/registro}" class="btn-primary">
-                        Comenzar Gratis <i class="fas fa-arrow-right"></i>
-                    </a>
-                    <a th:href="@{/directorio}" class="btn-video">
-                        <i class="fas fa-map-location-dot"></i> Ver Veterinarias
-                    </a>
+    <!-- ===== Hero a todo el ancho con el video de fondo ===== -->
+    <header class="hero-cc" id="inicio">
+        <video class="hero-cc-media" autoplay muted loop playsinline preload="metadata" aria-hidden="true">
+            <source th:src="@{/resource/7469673-hd_1920_1080_25fps.mp4}" type="video/mp4">
+        </video>
+        <div class="hero-cc-overlay" aria-hidden="true"></div>
+
+        <div class="hero-cc-content" data-aos="fade-right">
+            <span class="badge"><i class="fas fa-heart-pulse"></i> Plataforma veterinaria moderna</span>
+            <h1>El cuidado veterinario de tu mascota, <span>en un solo lugar</span></h1>
+            <p>Agenda con clínicas veterinarias, consulta la historia clínica y las vacunas, y comparte un pasaporte de salud con código QR.</p>
+            <div class="hero-actions">
+                <a th:href="@{/dashboard}" class="btn-primary">
+                    <i class="fas fa-calendar-plus"></i> Agendar cita
+                </a>
+                <a th:href="@{/directorio}" class="btn-video">
+                    <i class="fas fa-map-location-dot"></i> Ver veterinarias
+                </a>
+            </div>
+            <div class="hero-checks">
+                <!-- VL-28: solo afirmaciones que el sistema cumple -->
+                <span><i class="fas fa-check"></i> Historial clínico en un solo lugar</span>
+                <span><i class="fas fa-check"></i> Agenda en línea con las clínicas</span>
+                <span><i class="fas fa-check"></i> Reseñas de dueños atendidos</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===== Accesos rápidos (superpuestos al hero) ===== -->
+    <div class="quick-wrap">
+        <div class="quick-panel" data-aos="fade-up">
+            <form class="quick-search" th:action="@{/directorio}" method="get" role="search">
+                <label for="quick-q"><i class="fas fa-magnifying-glass"></i> Encuentra una veterinaria</label>
+                <div class="quick-search-row">
+                    <input id="quick-q" type="search" name="q" maxlength="50" placeholder="Escribe el nombre de la clínica">
+                    <button type="submit" class="btn-primary">Buscar</button>
                 </div>
-                <div class="hero-checks">
-                    <!-- VL-28: solo afirmaciones que el sistema cumple -->
-                    <span><i class="fas fa-check"></i> Historial clínico en un solo lugar</span>
-                    <span><i class="fas fa-check"></i> Agenda en línea con las clínicas</span>
-                    <span><i class="fas fa-check"></i> Reseñas de dueños verificados</span>
+            </form>
+            <nav class="quick-grid" aria-label="Accesos rápidos">
+                <a th:href="@{/directorio}" class="quick-tile">
+                    <span class="s-icon i-blue"><i class="fas fa-house-medical"></i></span>
+                    <strong>Buscar veterinaria</strong>
+                    <small>Por ubicación, servicio o fecha</small>
+                </a>
+                <a th:href="@{/dashboard}" class="quick-tile">
+                    <span class="s-icon i-blue"><i class="fas fa-calendar-check"></i></span>
+                    <strong>Agendar cita</strong>
+                    <small>Elige horario disponible</small>
+                </a>
+                <a th:href="@{/directorio(buscar=1,emergencia=true)}" class="quick-tile">
+                    <span class="s-icon i-urgencia"><i class="fas fa-truck-medical"></i></span>
+                    <strong>Urgencias</strong>
+                    <small>Clínicas que atienden emergencias</small>
+                </a>
+                <a th:href="@{/dashboard}" class="quick-tile">
+                    <span class="s-icon i-light-blue"><i class="fas fa-qrcode"></i></span>
+                    <strong>Pasaporte de salud</strong>
+                    <small>Comparte su resumen con QR</small>
+                </a>
+            </nav>
+        </div>
+    </div>
+
+    <!-- ===== Cifras (VL-28: calculadas desde la base de datos) ===== -->
+    <section class="stats-bar">
+        <div class="stat-box"><i class="fa-solid fa-paw"></i><strong th:text="${statMascotas}">0</strong><p>Mascotas registradas</p></div>
+        <div class="stat-box"><i class="fa-solid fa-user-doctor"></i><strong th:text="${statVeterinarios}">0</strong><p>Veterinarios</p></div>
+        <div class="stat-box"><i class="fa-solid fa-hospital"></i><strong th:text="${statClinicas}">0</strong><p>Clínicas asociadas</p></div>
+        <div class="stat-box"><i class="fa-solid fa-star"></i><strong th:text="${statPromedio != null ? #numbers.formatDecimal(statPromedio, 1, 1, 'COMMA') + '/5' : 'Sin reseñas'}">—</strong><p>Calificación promedio</p></div>
+    </section>
+
+    <!-- ===== Servicios ===== -->
+    <section class="services" id="servicios">
+        <div class="section-head" data-aos="fade-up">
+            <span class="badge-blue">Servicios</span>
+            <h2>Todo lo que necesitas para cuidar su salud</h2>
+            <p>Herramientas para dueños, veterinarios y recepción de cada clínica</p>
+        </div>
+
+        <div class="services-grid">
+            <div class="s-card" data-aos="fade-up" data-aos-delay="100">
+                <div class="s-icon i-blue"><i class="fas fa-calendar-check"></i></div>
+                <h3>Gestión de citas</h3>
+                <p>Agenda en línea con los horarios disponibles de cada veterinario. La clínica confirma y te avisa si hay cambios.</p>
+            </div>
+            <div class="s-card" data-aos="fade-up" data-aos-delay="200">
+                <div class="s-icon i-blue"><i class="fas fa-notes-medical"></i></div>
+                <h3>Historial clínico digital</h3>
+                <p>Consultas, diagnósticos, tratamientos y documentos de cada atención, ordenados por fecha.</p>
+            </div>
+            <div class="s-card" data-aos="fade-up" data-aos-delay="300">
+                <div class="s-icon i-blue"><i class="fas fa-syringe"></i></div>
+                <h3>Carnet de vacunas</h3>
+                <p>Registro de cada vacuna aplicada y aviso de las que están pendientes.</p>
+            </div>
+            <div class="s-card" data-aos="fade-up" data-aos-delay="400">
+                <div class="s-icon i-light-blue"><i class="fas fa-qrcode"></i></div>
+                <h3>Pasaporte de salud</h3>
+                <p>Comparte un enlace temporal o un código QR con el resumen de salud de tu mascota.</p>
+            </div>
+            <div class="s-card" data-aos="fade-up" data-aos-delay="500">
+                <div class="s-icon i-light-blue"><i class="fas fa-comment-medical"></i></div>
+                <h3>Chat con la clínica</h3>
+                <p>Escribe a los veterinarios que atendieron a tu mascota para resolver dudas de seguimiento.</p>
+            </div>
+            <div class="s-card" data-aos="fade-up" data-aos-delay="600">
+                <div class="s-icon i-light-blue"><i class="fas fa-truck-medical"></i></div>
+                <h3>Emergencias</h3>
+                <p>Registra una urgencia y la clínica la asigna a un veterinario. Llama siempre antes de desplazarte.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== Beneficios con el video ===== -->
+    <section class="benefits" id="beneficios">
+        <div class="benefits-container">
+            <div class="benefits-text" data-aos="fade-right">
+                <span class="badge-beneficios">
+                    <i class="far fa-heart"></i> Beneficios
+                </span>
+                <h2>¿Por qué elegir VetLink?</h2>
+                <p class="descripcion-hero">Una plataforma que une a dueños y clínicas para que la información de salud de cada mascota esté clara, segura y al día.</p>
+
+                <div class="benefit-item">
+                    <div class="b-icon i-verde"><i class="fas fa-clock"></i></div>
+                    <div class="b-content">
+                        <h4>Ahorra tiempo</h4>
+                        <p>Agenda, reprograma y consulta todo desde tu dispositivo.</p>
+                    </div>
+                </div>
+                <div class="benefit-item">
+                    <div class="b-icon i-azul"><i class="fas fa-user-shield"></i></div>
+                    <div class="b-content">
+                        <h4>Acceso según tu rol</h4>
+                        <p>Los datos de cada mascota solo los ven su dueño y quienes la atienden.</p>
+                    </div>
+                </div>
+                <div class="benefit-item">
+                    <div class="b-icon i-morado"><i class="fas fa-user-doctor"></i></div>
+                    <div class="b-content">
+                        <h4>Red de clínicas</h4>
+                        <p>Directorio con servicios, horarios y reseñas de dueños atendidos.</p>
+                    </div>
+                </div>
+                <div class="benefit-item">
+                    <div class="b-icon i-naranja"><i class="fas fa-bell"></i></div>
+                    <div class="b-content">
+                        <h4>Avisos oportunos</h4>
+                        <p>Notificaciones de confirmaciones, cambios de horario y vacunas pendientes.</p>
+                    </div>
                 </div>
             </div>
 
-            <div class="hero-visual" data-aos="zoom-in">
+            <div class="benefits-visual" data-aos="zoom-in">
                 <div class="window-mockup">
-                    <video autoplay muted loop playsinline class="video-preview">
+                    <video autoplay muted loop playsinline preload="metadata" class="video-preview" aria-hidden="true">
                         <source th:src="@{/resource/7469673-hd_1920_1080_25fps.mp4}" type="video/mp4">
                     </video>
                     <div class="floating-card">
@@ -47,166 +178,68 @@
                 </div>
             </div>
         </div>
-    </header>
-    <div class="cachorro-container">
-        <img th:src="@{/resource/lindo-cachorro-silueta-caminando.png}" alt="cachorro" class="img-cachorro">
-    </div>
-
-    <section class="stats-bar">
-        <!-- VL-28: cifras calculadas desde la base de datos -->
-        <div class="stat-box"><i class="fa-solid fa-paw"></i><strong th:text="${statMascotas}">0</strong><p>Mascotas registradas</p></div>
-        <div class="stat-box"><i class="fa-solid fa-user-doctor"></i><strong th:text="${statVeterinarios}">0</strong><p>Veterinarios</p></div>
-        <div class="stat-box"><i class="fa-solid fa-hospital"></i><strong th:text="${statClinicas}">0</strong><p>Clínicas asociadas</p></div>
-        <div class="stat-box"><i class="fa-solid fa-star"></i><strong th:text="${statPromedio != null ? #numbers.formatDecimal(statPromedio, 1, 1, 'COMMA') + '/5' : 'Sin reseñas'}">—</strong><p>Calificación promedio</p></div>
     </section>
 
-    <section class="services" id="servicios">
+    <!-- ===== Cómo funciona ===== -->
+    <section class="how" id="como-funciona">
         <div class="section-head" data-aos="fade-up">
-            <span class="badge-blue">Funcionalidades</span>
-            <h2>Todo lo que Necesitas en un Solo Lugar</h2>
-            <p>Herramientas poderosas diseñadas para facilitar el cuidado integral de tus mascotas</p>
+            <span class="badge-blue">Cómo funciona</span>
+            <h2>Empieza en tres pasos</h2>
         </div>
+        <ol class="steps-grid">
+            <li class="s-card step-card" data-aos="fade-up" data-aos-delay="100">
+                <span class="step-num">1</span>
+                <div class="s-icon i-blue"><i class="fas fa-user-plus"></i></div>
+                <h3>Crea tu cuenta</h3>
+                <p>Regístrate como dueño y agrega a tu mascota con sus datos básicos.</p>
+            </li>
+            <li class="s-card step-card" data-aos="fade-up" data-aos-delay="200">
+                <span class="step-num">2</span>
+                <div class="s-icon i-blue"><i class="fas fa-house-medical"></i></div>
+                <h3>Elige tu clínica</h3>
+                <p>Busca en el directorio por ubicación, servicio o fecha y revisa sus reseñas.</p>
+            </li>
+            <li class="s-card step-card" data-aos="fade-up" data-aos-delay="300">
+                <span class="step-num">3</span>
+                <div class="s-icon i-blue"><i class="fas fa-calendar-check"></i></div>
+                <h3>Agenda y haz seguimiento</h3>
+                <p>Reserva un horario y consulta después la historia clínica y las vacunas.</p>
+            </li>
+        </ol>
+    </section>
 
-        <div class="services-grid">
-            <div class="s-card" data-aos="fade-up" data-aos-delay="100">
-                <div class="s-icon i-blue"><i class="fas fa-calendar-alt"></i></div>
-                <h3>Gestión de Citas</h3>
-                <p>Sistema inteligente de agendamiento con recordatorios automáticos y confirmaciones en tiempo real.</p>
-            </div>
-            <div class="s-card" data-aos="fade-up" data-aos-delay="200">
-                <div class="s-icon i-blue"><i class="fas fa-file-medical"></i></div>
-                <h3>Historial Clínico Digital</h3>
-                <p>Acceso instantáneo al historial médico completo con diagnósticos, vacunas y tratamientos.</p>
-            </div>
-            <div class="s-card" data-aos="fade-up" data-aos-delay="300">
+    <!-- ===== Para dueños / para clínicas ===== -->
+    <section class="audience">
+        <div class="audience-grid">
+            <article class="cuadro-azul audience-card" data-aos="fade-up">
                 <div class="s-icon i-blue"><i class="fas fa-paw"></i></div>
-                <h3>Perfiles de Mascotas</h3>
-                <p>Información completa de cada mascota con fotos, datos y recordatorios personalizados.</p>
-            </div>
-            <div class="s-card" data-aos="fade-up" data-aos-delay="400">
-                <div class="s-icon i-light-blue"><i class="fas fa-shield-alt"></i></div>
-                <h3>Emergencias 24/7</h3>
-                <p>Atención prioritaria con geolocalización para encontrar la veterinaria más cercana.</p>
-            </div>
-            <div class="s-card" data-aos="fade-up" data-aos-delay="500">
-                <div class="s-icon i-light-blue"><i class="fas fa-comments"></i></div>
-                <h3>Chat en Tiempo Real</h3>
-                <p>Comunicación directa con veterinarios para consultas rápidas y seguimiento post-consulta.</p>
-            </div>
-            <div class="s-card" data-aos="fade-up" data-aos-delay="600">
-                <div class="s-icon i-light-blue"><i class="fas fa-star"></i></div>
-                <h3>Sistema de Reseñas</h3>
-                <p>Calificaciones verificadas para ayudarte a elegir el mejor cuidado para tu mascota.</p>
-            </div>
-        </div>
-    </section>
-    <div class="contenedor-hamsters">
-        <img th:src="@{/resource/hamster-running-in-the-wheel-cartoon-illustration-vector-Photoroom.png}" alt="rueda" class="h-rueda">
-    </div>
-    <section class="benefits" id="beneficios">
-        <div class="benefits-container">
-            <div class="benefits-text">
-                <span class="badge-beneficios">
-                    <i class="far fa-heart"></i> Beneficios
-                </span>
-                <h2>¿Por qué Elegir VetLink?</h2>
-                <p class="descripcion-hero">Más que una plataforma, somos tu aliado en el cuidado de tus mascotas con tecnología de vanguardia y atención personalizada.</p>
-
-                <div class="benefit-item">
-                    <div class="b-icon i-verde"><i class="fas fa-check-circle"></i></div>
-                    <div class="b-content">
-                        <h4>Ahorra Tiempo y Dinero</h4>
-                        <p>Gestiona todo desde tu dispositivo sin desplazamientos innecesarios</p>
-                    </div>
-                </div>
-                <div class="benefit-item">
-                    <div class="b-icon i-azul"><i class="fas fa-shield-alt"></i></div>
-                    <div class="b-content">
-                        <h4>Datos Seguros y Protegidos</h4>
-                        <p>Encriptación de nivel bancario para proteger tu información</p>
-                    </div>
-                </div>
-                <div class="benefit-item">
-                    <div class="b-icon i-morado"><i class="fas fa-users"></i></div>
-                    <div class="b-content">
-                        <h4>Red de Profesionales</h4>
-                        <p>Acceso a veterinarios certificados y clínicas de confianza</p>
-                    </div>
-                </div>
-                <div class="benefit-item">
-                    <div class="b-icon i-naranja"><i class="fas fa-bolt"></i></div>
-                    <div class="b-content">
-                        <h4>Respuesta Instantánea</h4>
-                        <p>Chat en tiempo real y notificaciones inmediatas</p>
-                    </div>
-                </div>
-            </div>
-
-            <div class="benefits-visual">
-                <div class="cuadro-azul">
-                    <div class="cards-grid">
-                        <div class="mini-card">
-                            <i class="far fa-clock color-azul"></i>
-                            <p>Disponible 24/7</p>
-                        </div>
-                        <div class="mini-card">
-                            <i class="far fa-heart color-rojo"></i>
-                            <p>Cuidado Integral</p>
-                        </div>
-                        <div class="mini-card">
-                            <i class="far fa-star color-amarillo"></i>
-                            <p>Calidad Garantizada</p>
-                        </div>
-                        <div class="mini-card">
-                            <i class="far fa-shield-alt color-verde"></i>
-                            <p>100% Seguro</p>
-                        </div>
-                    </div>
-                    <img th:src="@{/resource/lindo-gatito-caminando.png}" alt="gato" class="gato-esquina">
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section class="testimonials" id="testimonios">
-        <div class="section-head" data-aos="fade-up">
-            <span class="badge-blue">Testimonios</span>
-            <h2>Lo que Dicen Nuestros Usuarios</h2>
-        </div>
-        <div class="testimonials-grid">
-            <div class="t-card" data-aos="fade-up">
-                <div class="stars">★★★★★</div>
-                <p>"VetLink transformó el cuidado de mis mascotas. Gestiono todo desde mi teléfono."</p>
-                <div class="user">
-                    <img src="https://ui-avatars.com/api/?name=Maria+G&amp;background=2563eb&amp;color=fff" alt="">
-                    <div><strong>Maria González</strong><span>Dueña de Max</span></div>
-                </div>
-            </div>
-            <div class="t-card" data-aos="fade-up" data-aos-delay="100">
-                <div class="stars">★★★★★</div>
-                <p>"La plataforma optimiza mi tiempo. El historial digital es una herramienta clave."</p>
-                <div class="user">
-                    <img src="https://ui-avatars.com/api/?name=Carlos+R&amp;background=2563eb&amp;color=fff" alt="">
-                    <div><strong>Dr. Carlos Ramírez</strong><span>Veterinario</span></div>
-                </div>
-            </div>
-            <div class="t-card" data-aos="fade-up" data-aos-delay="200">
-                <div class="stars">★★★★★</div>
-                <p>"La función de emergencias me salvó en una urgencia nocturna. ¡Increíble!"</p>
-                <div class="user">
-                    <img src="https://ui-avatars.com/api/?name=Ana+M&amp;background=2563eb&amp;color=fff" alt="">
-                    <div><strong>Ana Martínez</strong><span>Dueña de Firulais</span></div>
-                </div>
-            </div>
+                <h3>Para dueños de mascotas</h3>
+                <ul>
+                    <li><i class="fas fa-check"></i> Ficha de cada mascota con foto y datos</li>
+                    <li><i class="fas fa-check"></i> Citas, historial y vacunas en tu panel</li>
+                    <li><i class="fas fa-check"></i> Pasaporte de salud para compartir</li>
+                </ul>
+                <a th:href="@{/registro}" class="btn-primary">Crear cuenta <i class="fas fa-arrow-right"></i></a>
+            </article>
+            <article class="cuadro-azul audience-card" data-aos="fade-up" data-aos-delay="150">
+                <div class="s-icon i-blue"><i class="fas fa-stethoscope"></i></div>
+                <h3>Para clínicas veterinarias</h3>
+                <ul>
+                    <li><i class="fas fa-check"></i> Horarios del equipo y cupos automáticos</li>
+                    <li><i class="fas fa-check"></i> Historia clínica durante la atención</li>
+                    <li><i class="fas fa-check"></i> Reportes de citas para recepción</li>
+                </ul>
+                <a th:href="@{/registro}" class="btn-primary">Registrar mi clínica <i class="fas fa-arrow-right"></i></a>
+            </article>
         </div>
     </section>
 
     <section class="cta-section">
         <div class="cta-content" data-aos="zoom-in">
-            <h2>Comienza a Cuidar Mejor de tus Mascotas Hoy</h2>
+            <h2>Comienza a cuidar mejor de tus mascotas hoy</h2>
             <div class="cta-btns">
-                <a th:href="@{/registro}" class="btn-white">Crear Cuenta Gratis <i class="fas fa-arrow-right"></i></a>
-                <a th:href="@{/login}" class="btn-outline-white">Iniciar Sesión</a>
+                <a th:href="@{/registro}" class="btn-white">Crear cuenta gratis <i class="fas fa-arrow-right"></i></a>
+                <a th:href="@{/login}" class="btn-outline-white">Iniciar sesión</a>
             </div>
         </div>
     </section>
@@ -215,31 +248,31 @@
         <div class="footer-grid">
             <div class="footer-brand">
                 <div class="logo-white"><i class="fas fa-paw"></i> VetLink</div>
-                <p>Tecnología al servicio del bienestar animal.</p>
-                <div class="social-icons">
-                    <a href="#"><i class="fab fa-facebook"></i></a>
-                    <a href="#"><i class="fab fa-instagram"></i></a>
-                    <a href="#"><i class="fab fa-twitter"></i></a>
-                </div>
+                <p>Tecnología al servicio del bienestar animal. Conectamos a dueños de mascotas con clínicas veterinarias.</p>
             </div>
             <div class="footer-links">
                 <h4>Servicios</h4>
-                <a th:href="@{/#servicios}">Gestión de Citas</a>
-                <a th:href="@{/#servicios}">Historial Clínico</a>
+                <a th:href="@{/#servicios}">Gestión de citas</a>
+                <a th:href="@{/#servicios}">Historial clínico</a>
+                <a th:href="@{/#servicios}">Carnet de vacunas</a>
+                <a th:href="@{/#servicios}">Pasaporte de salud</a>
             </div>
             <div class="footer-links">
-                <h4>Empresa</h4>
-                <a th:href="@{/#inicio}">Sobre Nosotros</a>
+                <h4>Dueños</h4>
+                <a th:href="@{/registro}">Crear cuenta</a>
+                <a th:href="@{/login}">Iniciar sesión</a>
                 <a th:href="@{/directorio}">Directorio</a>
+                <a th:href="@{/directorio(buscar=1,emergencia=true)}">Urgencias</a>
             </div>
             <div class="footer-links">
-                <h4>Legal</h4>
-                <a href="#">Privacidad</a>
-                <a href="#">Licencias</a>
+                <h4>Clínicas</h4>
+                <a th:href="@{/registro}">Registrar mi clínica</a>
+                <a th:href="@{/#como-funciona}">Cómo funciona</a>
+                <a th:href="@{/#beneficios}">Beneficios</a>
             </div>
         </div>
         <div class="footer-bottom">
-            <p>© 2026 VetLink. Todos los derechos reservados.</p>
+            <p>© 2026 VetLink. Proyecto formativo SENA · ADSO.</p>
             <p>Hecho con <i class="fas fa-heart" style="color: #ef4444;"></i> para tus mascotas</p>
         </div>
     </footer>
@@ -248,18 +281,9 @@
     <script>
         AOS.init({ duration: 1000, once: true });
 
-        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-            anchor.addEventListener('click', function (e) {
-                e.preventDefault();
-                const target = document.querySelector(this.getAttribute('href'));
-                if (target) target.scrollIntoView({ behavior: 'smooth' });
-            });
-        });
-
-        const menuToggle = document.getElementById('menuToggle');
-        const navLinks = document.querySelector('.nav-links');
-        if (menuToggle && navLinks) {
-            menuToggle.addEventListener('click', () => navLinks.classList.toggle('nav-links-open'));
+        // Con "reducir movimiento" activado, los videos quedan en pausa.
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            document.querySelectorAll('video').forEach(function (v) { v.removeAttribute('autoplay'); v.pause(); });
         }
     </script>
 </body>
