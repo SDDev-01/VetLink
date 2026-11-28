@@ -11,6 +11,9 @@
     --fs-titulo: 1.75rem;      /* 28px: títulos de página y cifras destacadas */
     --fs-subtitulo: 1.125rem;  /* 18px: encabezados de sección y de tarjeta */
     --fs-texto: 0.9375rem;     /* 15px: texto, botones, tablas, labels, badges */
+    /* Única excepción autorizada: el número de la campana de notificaciones,
+       más pequeño para que el ícono de la campana se siga leyendo con claridad. */
+    --fs-insignia: 0.65rem;    /* ~10px: solo .badge de la campana */
 }
 
 :where(body) { font-size: var(--fs-texto); }

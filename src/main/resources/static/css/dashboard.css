@@ -209,7 +209,7 @@ body {
     right: 6px;
     background: #ef4444;
     color: white;
-    font-size: var(--fs-texto);   /* un poco más grande */
+    font-size: var(--fs-insignia);   /* excepción: número de la campana */
     font-weight: 700;    /* más legible */
     padding: 2px 6px;    /* más aire */
     border-radius: 50px;
@@ -552,16 +552,24 @@ body {
     color: var(--primary);
 }
 
-/* BADGE */
+/* BADGE (número de la campana: usa --fs-insignia, la excepción de tipografia.css) */
 .badge {
     position: absolute;
-    top: 6px;
-    right: 6px;
+    top: -5px;
+    right: -5px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     background: #ef4444;
     color: white;
-    font-size: var(--fs-texto);
-    padding: 2px 5px;
+    font-size: var(--fs-insignia);
+    font-weight: 700;
+    line-height: 1;
     border-radius: 50px;
+    border: 2px solid white;
 }
 
 /* USER */
