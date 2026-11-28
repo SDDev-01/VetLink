@@ -46,7 +46,6 @@ body {
     border-radius: 50px;
     font-size: var(--fs-texto);
     font-weight: 800;
-    text-transform: uppercase;
     margin-bottom: 15px;
     display: inline-block;
 }

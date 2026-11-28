@@ -29,7 +29,7 @@
     <div class="sidebar-footer">
         <form th:action="@{/logout}" method="post">
             <button type="submit" class="nav-item logout" style="border:none; width:100%; text-align:left; background:none; cursor:pointer;">
-                <i class="fas fa-sign-out-alt" aria-hidden="true"></i> Cerrar Sesión
+                <i class="fas fa-sign-out-alt" aria-hidden="true"></i> Cerrar sesión
             </button>
         </form>
     </div>
@@ -116,7 +116,7 @@
                 <div class="user-pill">
                     <div class="user-text">
                         <span class="username" th:text="${usuario.nombre} + ' ' + ${usuario.apellido}">Usuario</span>
-                        <span class="email" th:text="${usuario.rol}">Rol</span>
+                        <span class="email" th:text="${usuario.rol?.etiqueta}">Rol</span>
                     </div>
                     <div class="avatar-wrapper">
                         <div class="avatar" th:text="${#strings.substring(usuario.nombre,0,1)} + ${#strings.substring(usuario.apellido,0,1)}">--</div>
@@ -140,7 +140,7 @@
                 <div class="user-pill">
                     <div class="user-text">
                         <span class="username" th:text="${usuario.nombre} + ' ' + ${usuario.apellido}">Usuario</span>
-                        <span class="email" th:text="${usuario.rol}">Rol</span>
+                        <span class="email" th:text="${usuario.rol?.etiqueta}">Rol</span>
                     </div>
                     <div class="avatar-wrapper">
                         <div class="avatar" th:text="${#strings.substring(usuario.nombre,0,1)} + ${#strings.substring(usuario.apellido,0,1)}">--</div>

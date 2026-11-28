@@ -248,41 +248,41 @@ public class DashboardController {
     public static List<NavItem> navTutor() {
         return List.of(
                 new NavItem("home", "/dashboard", "fas fa-house", "Inicio"),
-                new NavItem("mascotas", "/mascotas", "fas fa-dog", "Mis Mascotas"),
-                new NavItem("citas", "/citas/mias", "fas fa-calendar-alt", "Mis Citas"),
-                new NavItem("historial", "/historial/mias", "fas fa-folder-open", "Historial Clínico"),
-                new NavItem("directorio", "/directorio", "fas fa-hospital-user", "Buscar Veterinarias"),
+                new NavItem("mascotas", "/mascotas", "fas fa-dog", "Mis mascotas"),
+                new NavItem("citas", "/citas/mias", "fas fa-calendar-alt", "Mis citas"),
+                new NavItem("historial", "/historial/mias", "fas fa-folder-open", "Historial clínico"),
+                new NavItem("directorio", "/directorio", "fas fa-hospital-user", "Buscar veterinarias"),
                 new NavItem("chat", "/chat", "fas fa-comments", "Chat"),
                 new NavItem("emergencias", "/emergencias", "fas fa-circle-exclamation", "Emergencias"),
                 new NavItem("resenas", "/resenas/mias", "fas fa-star-half-alt", "Reseñas"),
-                new NavItem("perfil", "/perfil", "fas fa-user-circle", "Mi Perfil")
+                new NavItem("perfil", "/perfil", "fas fa-user-circle", "Mi perfil")
         );
     }
 
     public static List<NavItem> navVeterinario() {
         return List.of(
                 new NavItem("home", "/dashboard", "fas fa-house", "Inicio"),
-                new NavItem("citas", "/agenda", "fas fa-calendar-alt", "Mi Agenda"),
+                new NavItem("citas", "/agenda", "fas fa-calendar-alt", "Mi agenda"),
                 new NavItem("pacientes", "/historial/pacientes", "fas fa-dog", "Pacientes"),
                 new NavItem("disponibilidad", "/disponibilidad", "fas fa-user-clock", "Mi disponibilidad"),
                 new NavItem("chat", "/chat", "fas fa-comments", "Chat"),
                 new NavItem("emergencias", "/emergencias", "fas fa-truck-medical", "Emergencias"),
-                new NavItem("perfil", "/perfil", "fas fa-user-circle", "Mi Perfil")
+                new NavItem("perfil", "/perfil", "fas fa-user-circle", "Mi perfil")
         );
     }
 
     public static List<NavItem> navRecepcionista() {
         return List.of(
                 new NavItem("home", "/dashboard", "fas fa-house", "Inicio"),
-                new NavItem("citas", "/agenda", "fas fa-calendar-alt", "Citas de la Clínica"),
+                new NavItem("citas", "/agenda", "fas fa-calendar-alt", "Citas de la clínica"),
                 new NavItem("disponibilidad", "/recepcion/disponibilidad", "fas fa-user-clock", "Disponibilidad del equipo"),
                 new NavItem("mascotas", "/recepcion/mascotas", "fas fa-dog", "Mascotas"),
-                new NavItem("historial", "/historial/pacientes", "fas fa-folder-open", "Historial Clínico"),
-                new NavItem("veterinaria", "/veterinarias/admin", "fas fa-hospital", "Mi Veterinaria"),
+                new NavItem("historial", "/historial/pacientes", "fas fa-folder-open", "Historial clínico"),
+                new NavItem("veterinaria", "/veterinarias/admin", "fas fa-hospital", "Mi veterinaria"),
                 new NavItem("directorio", "/directorio", "fas fa-hospital-user", "Directorio"),
                 new NavItem("chat", "/chat", "fas fa-comments", "Chat"),
                 new NavItem("emergencias", "/emergencias", "fas fa-truck-medical", "Emergencias"),
-                new NavItem("perfil", "/perfil", "fas fa-user-circle", "Mi Perfil")
+                new NavItem("perfil", "/perfil", "fas fa-user-circle", "Mi perfil")
         );
     }
 }

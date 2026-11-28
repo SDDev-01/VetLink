@@ -171,7 +171,6 @@
     font-size: var(--fs-texto);
     font-weight: 700;
     color: var(--text-dark);
-    text-transform: uppercase; /* Les da un toque más serio/moderno */
     letter-spacing: 0.5px;
     display: flex;
     align-items: center;

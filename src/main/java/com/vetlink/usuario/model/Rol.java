@@ -8,7 +8,18 @@ package com.vetlink.usuario.model;
  * para decidir que dashboard/menu se muestra en Thymeleaf.
  */
 public enum Rol {
-    TUTOR,
-    VETERINARIO,
-    RECEPCIONISTA
+    TUTOR("Dueño"),
+    VETERINARIO("Veterinario"),
+    RECEPCIONISTA("Recepcionista");
+
+    private final String etiqueta;
+
+    Rol(String etiqueta) {
+        this.etiqueta = etiqueta;
+    }
+
+    /** Texto para mostrar en la interfaz (mayúscula tipo oración). No cambia el valor del enum. */
+    public String getEtiqueta() {
+        return etiqueta;
+    }
 }

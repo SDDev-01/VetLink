@@ -95,7 +95,7 @@
 .vl-equipo-card { border: 1px solid var(--vl-borde); border-radius: 14px; padding: 14px 16px; background: #fff; }
 .vl-equipo-card header { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
 .vl-equipo-card h4 { margin: 0; font-size: var(--fs-texto); color: var(--vl-texto); display: flex; gap: 8px; align-items: center; }
-.vl-equipo-sub { font-size: var(--fs-texto); text-transform: uppercase; letter-spacing: .04em; color: var(--vl-gris-texto); font-weight: 800; margin: 12px 0 6px; }
+.vl-equipo-sub { font-size: var(--fs-texto); letter-spacing: .04em; color: var(--vl-gris-texto); font-weight: 800; margin: 12px 0 6px; }
 .vl-horario-lista { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; }
 .vl-horario-lista li { background: var(--vl-fondo); border-radius: 10px; padding: 6px 10px; font-size: var(--fs-texto); color: var(--vl-texto-2); }
 .vl-horario-lista li strong { display: block; color: var(--vl-texto); font-size: var(--fs-texto); }

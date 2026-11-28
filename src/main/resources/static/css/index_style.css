@@ -195,7 +195,6 @@ section {
     padding: 6px 16px;
     border-radius: 50px;
     font-weight: 700;
-    text-transform: uppercase;
     font-size: var(--fs-texto);
     letter-spacing: 1px;
 }

@@ -99,7 +99,7 @@ a.vl-kpi:hover { box-shadow: 0 6px 18px rgba(37,99,235,.10); transform: translat
 /* ---------- Ficha / detalle con definiciones ---------- */
 .vl-dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 22px; margin: 0; }
 .vl-dl > div { min-width: 0; }
-.vl-dl dt { font-size: var(--fs-texto); text-transform: uppercase; letter-spacing: .04em; color: var(--vl-gris-texto); font-weight: 700; }
+.vl-dl dt { font-size: var(--fs-texto); letter-spacing: .04em; color: var(--vl-gris-texto); font-weight: 700; }
 .vl-dl dd { margin: 3px 0 0; color: var(--vl-texto); font-weight: 600; overflow-wrap: anywhere; }
 .vl-dl .full { grid-column: 1 / -1; }
 @media (max-width: 640px) { .vl-dl { grid-template-columns: 1fr; } }
@@ -133,7 +133,7 @@ a.vl-kpi:hover { box-shadow: 0 6px 18px rgba(37,99,235,.10); transform: translat
 /* ---------- Mini calendario de disponibilidad ---------- */
 .vl-minical { max-width: 380px; background: #fff; border: 1px solid var(--vl-borde); border-radius: 18px; padding: 14px; }
 .vl-minical-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
-.vl-minical-head h4 { margin: 0; text-transform: capitalize; font-size: var(--fs-texto); }
+.vl-minical-head h4 { margin: 0; font-size: var(--fs-texto); }
 .vl-minical-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
 .vl-minical-dow { text-align: center; font-size: var(--fs-texto); font-weight: 800; color: var(--vl-gris-texto); padding: 4px 0; }
 .vl-minical-day {
@@ -183,7 +183,7 @@ a.vl-kpi:hover { box-shadow: 0 6px 18px rgba(37,99,235,.10); transform: translat
 .vl-exp-head .doc-id { margin-left: auto; text-align: right; font-size: var(--fs-texto); color: var(--vl-texto-2); }
 .vl-exp-sec { padding: 18px 26px; border-bottom: 1px solid #eef2f7; }
 .vl-exp-sec:last-child { border-bottom: none; }
-.vl-exp-sec h2 { font-size: var(--fs-texto); text-transform: uppercase; letter-spacing: .06em; color: var(--vl-azul); margin: 0 0 12px; display: flex; gap: 8px; align-items: center; }
+.vl-exp-sec h2 { font-size: var(--fs-texto); letter-spacing: .06em; color: var(--vl-azul); margin: 0 0 12px; display: flex; gap: 8px; align-items: center; }
 .vl-exp-text { white-space: pre-line; color: var(--vl-texto); line-height: 1.55; }
 .vl-vitals { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
 .vl-vital { background: var(--vl-fondo); border-radius: 12px; padding: 12px; text-align: center; }
@@ -231,7 +231,7 @@ input.vl-valid, select.vl-valid, textarea.vl-valid { border-color: #16a34a !impo
 .vl-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
 .vl-week-day { background: var(--vl-fondo); border-radius: 12px; padding: 8px; min-height: 96px; }
 .vl-week-day.hoy { background: #eff6ff; outline: 2px solid var(--vl-azul); }
-.vl-week-day h5 { margin: 0 0 6px; font-size: var(--fs-texto); text-transform: capitalize; color: var(--vl-texto-2); }
+.vl-week-day h5 { margin: 0 0 6px; font-size: var(--fs-texto); color: var(--vl-texto-2); }
 .vl-week-day a { display: block; font-size: var(--fs-texto); padding: 4px 6px; border-radius: 8px; background: #fff; margin-bottom: 4px; text-decoration: none; color: var(--vl-texto); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 760px) { .vl-week { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .vl-hero { background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 55%, #0ea5e9 100%); color: #fff; border-radius: 22px; padding: 22px 26px; display: flex; gap: 18px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-bottom: 18px; }
@@ -250,3 +250,10 @@ input.vl-valid, select.vl-valid, textarea.vl-valid { border-color: #16a34a !impo
 .vl-menu-pop button, .vl-menu-pop a { display: flex; gap: 10px; align-items: center; width: 100%; padding: 10px 12px; border: none; background: none; text-align: left; font: inherit; font-weight: 600; color: var(--vl-texto); border-radius: 10px; cursor: pointer; text-decoration: none; }
 .vl-menu-pop button:hover, .vl-menu-pop a:hover { background: var(--vl-fondo); }
 .vl-menu-pop .peligro { color: var(--vl-err); }
+
+/* Mayúscula tipo oración en encabezados de fecha generados (antes text-transform: capitalize). */
+.vl-minical-head h4::first-letter,
+.vl-week-day h5::first-letter,
+.vl-calendar-head h4::first-letter,
+.vl-dia-cupos h4 > span::first-letter { text-transform: uppercase; }
+.vl-dia-cupos h4 > span { display: inline-block; }

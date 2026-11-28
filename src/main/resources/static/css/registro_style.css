@@ -658,7 +658,7 @@ body.reg-body {
 .svc-elegidos { display: grid; gap: 8px; margin-top: 10px; }
 #services-container .svc-fila { display: grid; grid-template-columns: minmax(0, 1fr) 150px 40px; gap: 8px; align-items: center; padding: 8px 10px; margin: 0; border: 1px solid #e5e9f0; border-radius: 12px; background: #fbfdff; }
 #services-container .svc-fila .nombre { font-weight: 700; color: #0f172a; overflow-wrap: anywhere; display: flex; gap: 8px; align-items: center; }
-#services-container .svc-fila .nombre .tag { font-size: var(--fs-texto); font-weight: 800; padding: 2px 8px; border-radius: 999px; background: #ede9fe; color: #6d28d9; text-transform: uppercase; }
+#services-container .svc-fila .nombre .tag { font-size: var(--fs-texto); font-weight: 800; padding: 2px 8px; border-radius: 999px; background: #ede9fe; color: #6d28d9; }
 #services-container .svc-fila .service-precio { width: 100%; min-width: 0; flex: none; box-sizing: border-box; padding: 9px 10px; border: 1.5px solid #e2e8f0; border-radius: 10px; font: inherit; }
 #services-container .svc-fila .btn-remove { width: 38px; height: 38px; border-radius: 10px; }
 .svc-vacio { color: #94a3b8; font-size: var(--fs-texto); margin: 8px 0 0; }

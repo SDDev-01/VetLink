@@ -30,7 +30,7 @@
 
             <p class="form-message alert-error" th:if="${errorGeneral}" th:text="${errorGeneral}"></p>
             <p id="reg-resumen-errores" class="form-message alert-error" th:if="${#fields.hasErrors('*')}">
-                Revisa los datos marcados: hay campos invalidos en el formulario.
+                Revisa los datos marcados: hay campos inválidos en el formulario.
             </p>
 
             <form id="regForm" th:action="@{/registro}" method="post">
@@ -39,12 +39,12 @@
                     <div class="role-selection">
                         <div class="role-card" onclick="seleccionarRol('DUEÑO')">
                             <div class="role-icon"><i class="fas fa-paw"></i></div>
-                            <h3>Soy Dueño</h3>
+                            <h3>Soy dueño</h3>
                             <p>Para gestionar mis mascotas y citas.</p>
                         </div>
                         <div class="role-card" onclick="seleccionarRol('VETERINARIA')">
                             <div class="role-icon"><i class="fas fa-building"></i></div>
-                            <h3>Soy Veterinaria</h3>
+                            <h3>Soy veterinaria</h3>
                             <p>Registro de la clínica y su recepcionista administradora.</p>
                         </div>
                     </div>
@@ -54,13 +54,13 @@
                     <input type="hidden" id="user-role" th:field="*{rol}">
                     <div class="form-grid">
                         <div class="input-box">
-                            <label>Tipo Documento</label>
+                            <label>Tipo de documento</label>
                             <select id="reg-tipo-doc" th:field="*{idTipoDocumento}">
                                 <option th:each="t : ${tiposDocumento}" th:value="${t.idTipoDocumento}" th:text="${t.nombreTipo}"></option>
                             </select>
                         </div>
                         <div class="input-box">
-                            <label>Número de Documento</label>
+                            <label>Número de documento</label>
                             <input type="text" id="reg-num-doc" th:field="*{numeroDocumento}" placeholder="Ej: 10203040">
                             <small class="error-text" th:if="${#fields.hasErrors('numeroDocumento')}" th:errors="*{numeroDocumento}"></small>
                         </div>
@@ -75,12 +75,12 @@
                             <small class="error-text" th:if="${#fields.hasErrors('apellido')}" th:errors="*{apellido}"></small>
                         </div>
                         <div class="input-box full-width">
-                            <label>Correo Electrónico Personal</label>
+                            <label>Correo electrónico personal</label>
                             <input type="email" id="reg-correo" th:field="*{correo}" placeholder="ejemplo@correo.com">
                             <small class="error-text" th:if="${#fields.hasErrors('correo')}" th:errors="*{correo}"></small>
                         </div>
                         <div class="input-box">
-                            <label>Teléfono de Contacto</label>
+                            <label>Teléfono de contacto</label>
                             <input type="text" id="reg-tel" th:field="*{telefono}" placeholder="3001234567">
                             <small class="error-text" th:if="${#fields.hasErrors('telefono')}" th:errors="*{telefono}"></small>
                         </div>
@@ -107,14 +107,14 @@
                             <small class="error-text" th:if="${#fields.hasErrors('confirmarPassword')}" th:errors="*{confirmarPassword}"></small>
                         </div>
                         <div class="input-box" id="box-direccion">
-                            <label>Dirección de Residencia</label>
+                            <label>Dirección de residencia</label>
                             <input type="text" id="reg-direccion" th:field="*{direccion}" placeholder="Ej: Calle 10 # 25-30">
                             <small class="error-text" th:if="${#fields.hasErrors('direccion')}" th:errors="*{direccion}"></small>
                         </div>
                     </div>
                     <div class="nav-buttons">
                         <button type="button" class="btn-prev" onclick="prevStep(1)">Atrás</button>
-                        <button type="button" class="btn-next" onclick="validateStep2()">Siguiente Paso <i class="fas fa-chevron-right"></i></button>
+                        <button type="button" class="btn-next" onclick="validateStep2()">Siguiente paso <i class="fas fa-chevron-right"></i></button>
                     </div>
                 </div>
 
@@ -123,31 +123,31 @@
                     <div id="section-vet" class="hidden">
                         <div class="form-grid">
                             <div class="input-box">
-                                <label>NIT de la Empresa</label>
+                                <label>NIT de la empresa</label>
                                 <input type="text" id="vet-nit" th:field="*{nuevaVeterinaria.nit}" placeholder="900123456">
                                 <small class="error-text" th:if="${#fields.hasErrors('nuevaVeterinaria.nit')}" th:errors="*{nuevaVeterinaria.nit}"></small>
                             </div>
                             <div class="input-box">
-                                <label>Nombre Comercial</label>
+                                <label>Nombre comercial</label>
                                 <input type="text" id="vet-nombre" th:field="*{nuevaVeterinaria.nombre}" placeholder="Nombre de la clínica">
                                 <small class="error-text" th:if="${#fields.hasErrors('nuevaVeterinaria.nombre')}" th:errors="*{nuevaVeterinaria.nombre}"></small>
                             </div>
                             <div class="input-box">
-                                <label>Teléfono Corporativo</label>
+                                <label>Teléfono corporativo</label>
                                 <input type="text" id="vet-tel" th:field="*{nuevaVeterinaria.telefono}" placeholder="Teléfono fijo o celular">
                                 <small class="error-text" th:if="${#fields.hasErrors('nuevaVeterinaria.telefono')}" th:errors="*{nuevaVeterinaria.telefono}"></small>
                             </div>
                             <div class="input-box">
-                                <label>Correo de la Empresa</label>
+                                <label>Correo de la empresa</label>
                                 <input type="email" id="vet-correo" th:field="*{nuevaVeterinaria.correo}" placeholder="correo@veterinaria.com">
                                 <small class="error-text" th:if="${#fields.hasErrors('nuevaVeterinaria.correo')}" th:errors="*{nuevaVeterinaria.correo}"></small>
                             </div>
                             <div class="input-box full-width">
-                                <label>Página Web (Opcional)</label>
+                                <label>Página web (opcional)</label>
                                 <input type="url" id="vet-web" th:field="*{nuevaVeterinaria.paginaWeb}" placeholder="https://www.tuweb.com">
                             </div>
                             <div class="input-box full-width">
-                                <label>Descripción de la Veterinaria</label>
+                                <label>Descripción de la veterinaria</label>
                                 <textarea id="vet-desc" th:field="*{nuevaVeterinaria.descripcion}" rows="3" placeholder="Describe brevemente tus servicios..."></textarea>
                             </div>
                         </div>
@@ -156,7 +156,7 @@
                     <div id="section-pet" class="hidden">
                         <div class="form-grid">
                             <div class="input-box">
-                                <label>Nombre de la Mascota</label>
+                                <label>Nombre de la mascota</label>
                                 <input type="text" id="pet-nombre" th:field="*{mascotaNombre}" placeholder="Ej: Toby">
                             </div>
                             <div class="input-box">
@@ -180,11 +180,11 @@
                                 </select>
                             </div>
                             <div class="input-box">
-                                <label>Fecha de Nacimiento</label>
+                                <label>Fecha de nacimiento</label>
                                 <input type="date" id="pet-fecha" th:field="*{mascotaFechaNacimiento}">
                             </div>
                             <div class="input-box">
-                                <label>Peso Actual (Kg)</label>
+                                <label>Peso actual (kg)</label>
                                 <input type="number" id="pet-peso" th:field="*{mascotaPeso}" step="0.1" placeholder="0.0">
                             </div>
                         </div>
@@ -199,7 +199,7 @@
                 <!-- STEP 4 SOLO VETERINARIA -->
                 <div id="step-4" class="reg-content hidden animate-in">
                     <div id="section-services">
-                        <h3 style="margin-bottom:20px;">Servicios y Horarios</h3>
+                        <h3 style="margin-bottom:20px;">Servicios y horarios</h3>
 
                         <div class="input-box full-width">
                             <label>Servicios que ofrece</label>
@@ -236,7 +236,7 @@
                         <div class="input-box full-width">
                             <label>Horario por día</label>
                             <div class="schedule-container">
-                                <h4 class="section-title"><i class="fas fa-clock"></i> Horarios de Atención</h4>
+                                <h4 class="section-title"><i class="fas fa-clock"></i> Horarios de atención</h4>
                                 <div class="days-grid" id="days-grid">
                                     <div class="day-card" th:each="dia, dStat : ${diasSemana}" th:attr="data-dia=${dia.diaSemana}">
                                         <div class="day-header">
@@ -265,14 +265,14 @@
 
                     <div class="nav-buttons">
                         <button type="button" class="btn-prev" onclick="prevStep(3)">Atrás</button>
-                        <button type="button" class="btn-next" onclick="validateStep4()">Siguiente Paso <i class="fas fa-chevron-right"></i></button>
+                        <button type="button" class="btn-next" onclick="validateStep4()">Siguiente paso <i class="fas fa-chevron-right"></i></button>
                     </div>
                 </div>
 
                 <!-- STEP 5 UBICACIÓN -->
                 <div id="step-5" class="reg-content hidden animate-in">
 
-                    <h3 style="margin-bottom:20px;">Ubicación de la Veterinaria</h3>
+                    <h3 style="margin-bottom:20px;">Ubicación de la veterinaria</h3>
 
                     <div class="form-grid">
                         <div class="input-box full-width">
@@ -302,7 +302,7 @@
                     </div>
 
                     <div class="nav-buttons-vertical">
-                        <button type="button" class="btn-submit" onclick="validateStep5()">Finalizar Registro</button>
+                        <button type="button" class="btn-submit" onclick="validateStep5()">Finalizar registro</button>
                         <button type="button" class="btn-prev-text" onclick="prevStep(4)">Regresar</button>
                     </div>
                 </div>
