@@ -1,14 +1,15 @@
 /* =========================================================
    VETLINK · ICONOGRAFÍA DE SALUD Y TARJETAS DE MASCOTA
    Íconos de Font Awesome 6 (solid), mismo grosor y un solo
-   color de acento clínico. Tamaños: solo las 3 variables de
+   color de acento: el azul principal que ya usa el panel. Tamaños: solo las 3 variables de
    tipografia.css. Se importa desde app.css (después de los
    demás módulos), por eso algunos selectores llevan un nivel
    más de especificidad para ganar a las reglas de app.css.
    ========================================================= */
 :root {
-    --vl-acento-salud: #0d9488;      /* verde clínico */
-    --vl-acento-salud-bg: #e6f6f4;
+    /* Solo colores existentes de la paleta (vl-ui.css / dashboard.css) */
+    --vl-acento-salud: var(--vl-azul, #2563eb);
+    --vl-acento-salud-bg: var(--vl-azul-suave, #dbeafe);
 }
 
 /* Ícono de acento junto a títulos y encabezados de sección */
@@ -74,7 +75,7 @@
 }
 
 /* Sin foto: fondo clínico con huella grande */
-.vl-pet-card.sin-foto { background: linear-gradient(160deg, #134e4a 0%, #1e3a5f 100%); }
+.vl-pet-card.sin-foto { background: linear-gradient(160deg, #2563eb 0%, #1d4ed8 55%, #0f172a 100%); }
 .vl-pet-card.sin-foto .vl-pet-media { display: grid; place-items: center; padding-bottom: 35%; }
 .vl-pet-card.sin-foto .vl-pet-media i {
     font-size: var(--fs-titulo);
@@ -109,7 +110,7 @@
     font-size: var(--fs-texto);
     color: rgba(255, 255, 255, .9);
 }
-.vl-pet-meta i { color: #5eead4; margin-right: 4px; }
+.vl-pet-meta i { color: #bfdbfe; margin-right: 4px; }
 
 .vl-pet-card .vl-entity-actions {
     border-top: 1px solid rgba(255, 255, 255, .18);

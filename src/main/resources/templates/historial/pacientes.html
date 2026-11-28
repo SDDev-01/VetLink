@@ -49,20 +49,28 @@
                 <span th:text="${#lists.size(pacientes) == 1} ? '1 paciente con dueño de cédula ' + ${busqueda.cedula()} + '.' : ${#lists.size(pacientes)} + ' pacientes con dueño de cédula ' + ${busqueda.cedula()} + '.'"></span>
             </div>
 
-            <div class="vl-card-grid" id="listaPacientes" th:if="${not #lists.isEmpty(pacientes)}">
-                <div class="vl-entity-card" th:each="m : ${pacientes}">
-                    <div class="vl-entity-top">
-                        <div class="vl-entity-avatar"><i class="fas fa-paw" aria-hidden="true"></i></div>
-                        <div>
-                            <div class="vl-entity-name" th:text="${m.nombre}">Nombre</div>
-                            <div class="vl-entity-sub" th:text="${m.especie.nombreEspecie} + ' · ' + ${m.raza.nombreRaza}">Especie</div>
-                            <div class="vl-entity-sub" th:text="'Dueño: ' + ${m.tutor.nombre} + ' ' + ${m.tutor.apellido}">Dueño</div>
+            <!--/* Mismo formato de tarjeta que "Mis mascotas" del dueño (vl-salud.css). */-->
+            <div class="vl-card-grid vl-pet-grid" id="listaPacientes" th:if="${not #lists.isEmpty(pacientes)}">
+                <article class="vl-pet-card" th:each="m : ${pacientes}" th:classappend="${m.fotoUrl == null} ? 'sin-foto'">
+                    <div class="vl-pet-media" aria-hidden="true">
+                        <img th:if="${m.fotoUrl != null}" th:src="@{${m.fotoUrl}}" alt="" loading="lazy">
+                        <i th:if="${m.fotoUrl == null}" class="fas fa-paw"></i>
+                    </div>
+                    <span class="vl-badge vl-pet-estado" th:classappend="${m.situacionSegura.clase}" th:text="${m.situacionSegura.etiqueta}"></span>
+                    <div class="vl-pet-body">
+                        <h3 class="vl-pet-nombre" th:text="${m.nombre}">Nombre</h3>
+                        <p class="vl-pet-sub" th:text="${m.especie.nombreEspecie} + ' · ' + ${m.raza.nombreRaza}">Especie</p>
+                        <div class="vl-pet-meta">
+                            <span><i class="fas fa-user" aria-hidden="true"></i> <span th:text="${m.tutor.nombre} + ' ' + ${m.tutor.apellido}">Dueño</span></span>
+                            <span><i class="fas fa-cake-candles" aria-hidden="true"></i> <span th:text="${m.edadTexto}"></span></span>
+                            <span><i class="fas fa-weight-scale" aria-hidden="true"></i> <span th:text="${m.peso}"></span> kg</span>
+                            <span th:text="${m.genero == 'M' ? '♂ Macho' : '♀ Hembra'}"></span>
+                        </div>
+                        <div class="vl-entity-actions">
+                            <a th:href="@{'/historial/paciente/' + ${m.idMascota}}" class="vl-btn vl-btn-primary vl-btn-sm"><i class="fas fa-notes-medical" aria-hidden="true"></i> Carpeta médica</a>
                         </div>
                     </div>
-                    <div class="vl-entity-actions">
-                        <a th:href="@{'/historial/paciente/' + ${m.idMascota}}" class="vl-btn vl-btn-primary vl-btn-sm"><i class="fas fa-notes-medical" aria-hidden="true"></i> Carpeta médica</a>
-                    </div>
-                </div>
+                </article>
             </div>
 
             <div class="vl-empty" th:if="${busqueda.filtrado() and #lists.isEmpty(pacientes)}">
