@@ -11,7 +11,7 @@
 <body>
 <nav th:replace="~{layout/navbar :: navbar}"></nav>
 <main class="container" style="max-width:520px; margin:60px auto; text-align:center;">
-    <i class="fas fa-triangle-exclamation" style="font-size:3rem; color:#f59e0b;"></i>
+    <i class="fas fa-triangle-exclamation" style="font-size:var(--fs-titulo); color:#f59e0b;"></i>
     <h1 style="margin-top:16px;">No encontrado</h1>
     <p style="color:#64748b;" th:text="${mensaje} ?: 'El recurso solicitado no existe.'"></p>
     <a th:href="@{/}" class="vl-btn vl-btn-primary" style="margin-top:16px; display:inline-flex;">Volver al inicio</a>

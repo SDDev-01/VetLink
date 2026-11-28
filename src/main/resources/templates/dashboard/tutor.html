@@ -31,7 +31,7 @@
                 <div class="stat-card reveal active">
                     <div class="stat-info">
                         <span class="stat-label">Próxima cita</span>
-                        <span class="stat-number" style="font-size:1.1rem;"
+                        <span class="stat-number" style="font-size:var(--fs-subtitulo);"
                               th:text="${proximaCita != null ? (@fmt.fechaCorta(proximaCita.fecha) + ' · ' + @fmt.hora(proximaCita.hora)) : 'Sin citas'}">—</span>
                     </div>
                     <div class="stat-icon purple"><i class="fas fa-calendar-check"></i></div>
@@ -63,7 +63,7 @@
                             <div class="item-details"><strong th:text="${m.nombre}">Nombre</strong><span th:text="${m.especie.nombreEspecie} + ' • ' + ${m.raza.nombreRaza}">Especie</span></div>
                             <div class="item-action"><i class="fas fa-chevron-right"></i></div>
                         </a>
-                        <p th:if="${#lists.isEmpty(mascotas)}" style="color:#94a3b8; font-size:0.88rem; padding:10px 0;">Aún no tienes mascotas registradas.</p>
+                        <p th:if="${#lists.isEmpty(mascotas)}" style="color:#94a3b8; font-size:var(--fs-texto); padding:10px 0;">Aún no tienes mascotas registradas.</p>
                     </div>
                 </div>
             </div>

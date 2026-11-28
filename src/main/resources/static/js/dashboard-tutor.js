@@ -21,7 +21,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const titulo = fechaObj.toLocaleDateString('es-CO', { day: 'numeric', month: 'short' });
 
         if (!delDia.length) {
-            el.innerHTML = `<p style="color:#94a3b8; font-size:0.82rem;">Sin citas el ${titulo}.</p>`;
+            el.innerHTML = `<p style="color:#94a3b8; font-size:var(--fs-texto);">Sin citas el ${titulo}.</p>`;
             return;
         }
 

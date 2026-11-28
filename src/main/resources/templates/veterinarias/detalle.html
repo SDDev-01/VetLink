@@ -36,11 +36,11 @@
         </div>
         <div class="vl-grid-2" style="margin-top:16px">
             <div>
-                <h3 style="font-size:.95rem">Servicios</h3>
+                <h3 style="font-size:var(--fs-texto)">Servicios</h3>
                 <span th:each="s : ${servicios}" class="vl-chip" th:text="${s.servicio.nombreServicio} + (${s.precio != null} ? ' · $' + ${#numbers.formatInteger(s.precio, 0, 'POINT')} : '')"></span>
             </div>
             <div>
-                <h3 style="font-size:.95rem">Horario</h3>
+                <h3 style="font-size:var(--fs-texto)">Horario</h3>
                 <ul class="vl-small" style="margin:0;padding-left:18px">
                     <li th:each="h : ${horario}" th:text="${h.diaSemana.diaSemana} + ': ' + ${@fmt.hora(h.horaApertura)} + ' – ' + ${@fmt.hora(h.horaCierre)}"></li>
                 </ul>
@@ -58,14 +58,14 @@
         </div>
     </div>
 
-    <h2 style="font-size:1.1rem; margin-bottom:12px;">Reseñas</h2>
+    <h2 style="font-size:var(--fs-subtitulo); margin-bottom:12px;">Reseñas</h2>
     <p class="form-message" style="color:#16a34a" th:if="${param.gracias}">Reseña publicada correctamente.</p>
     <p class="form-message" style="color:#dc2626" th:if="${errorResena}" th:text="${errorResena}"></p>
     <div class="vl-table-wrap" style="padding:0; margin-bottom:20px;">
         <div style="padding:18px; border-bottom:1px solid #eef2f7;" th:each="r : ${resenas}">
             <div style="display:flex; justify-content:space-between;">
                 <strong th:text="${r.tutor.nombre} + ' ' + ${r.tutor.apellido}"></strong>
-                <span style="color:#94a3b8; font-size:0.85rem;" th:text="${r.fechaPublicacion}"></span>
+                <span style="color:#94a3b8; font-size:var(--fs-texto);" th:text="${r.fechaPublicacion}"></span>
             </div>
             <div style="color:#f59e0b;" th:text="${'★'.repeat(r.calificacion.valor)}"></div>
             <p th:text="${r.comentario}"></p>
@@ -77,8 +77,8 @@
     </div>
 
     <div class="vl-table-wrap" style="padding:24px;" sec:authorize="hasRole('TUTOR')">
-        <h3 style="font-size:1rem; margin-bottom:6px;">Deja tu reseña</h3>
-        <p style="color:#94a3b8; font-size:0.85rem; margin-bottom:14px;">Solo puedes opinar si ya fuiste atendido en esta veterinaria, y una sola vez.</p>
+        <h3 style="font-size:var(--fs-texto); margin-bottom:6px;">Deja tu reseña</h3>
+        <p style="color:#94a3b8; font-size:var(--fs-texto); margin-bottom:14px;">Solo puedes opinar si ya fuiste atendido en esta veterinaria, y una sola vez.</p>
         <form th:action="@{/resenas/nueva}" method="post">
             <input type="hidden" name="idVeterinaria" th:value="${veterinaria.idVeterinaria}">
             <div class="vl-form-grid">

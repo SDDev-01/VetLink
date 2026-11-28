@@ -100,7 +100,7 @@
         <div class="vl-alert vl-alert-warn" th:if="${f.emergencia()}"><i class="fas fa-triangle-exclamation" aria-hidden="true"></i>
             <span>Modo emergencia: llama a la clínica antes de desplazarte. Enviar una solicitud no garantiza la atención hasta que la clínica la confirme.</span></div>
         <div class="vl-row-between" style="margin-bottom:12px">
-            <h2 style="margin:0;font-size:1.15rem" th:text="${#lists.size(veterinarias)} + (${#lists.size(veterinarias) == 1} ? ' veterinaria encontrada' : ' veterinarias encontradas')"></h2>
+            <h2 style="margin:0;font-size:var(--fs-subtitulo)" th:text="${#lists.size(veterinarias)} + (${#lists.size(veterinarias) == 1} ? ' veterinaria encontrada' : ' veterinarias encontradas')"></h2>
         </div>
         <div class="dir-results">
             <div class="dir-cards">
@@ -108,7 +108,7 @@
                     <div class="img"><img th:src="@{${v.logoUrl()}}" th:alt="'Imagen de ' + ${v.nombre()}"></div>
                     <div class="body">
                         <div class="vl-row-between">
-                            <h3 style="margin:0;font-size:1.05rem" th:text="${v.nombre()}"></h3>
+                            <h3 style="margin:0;font-size:var(--fs-texto)" th:text="${v.nombre()}"></h3>
                             <span class="vl-small"><i class="fas fa-star" style="color:#f59e0b" aria-hidden="true"></i> <span th:text="${v.rating()}"></span></span>
                         </div>
                         <div class="vl-small vl-muted" th:if="${!#strings.isEmpty(v.direccion())}"><i class="fas fa-location-dot" aria-hidden="true"></i> <span th:text="${v.direccion()}"></span></div>
