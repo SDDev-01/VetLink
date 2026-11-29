@@ -313,6 +313,56 @@ El total de 500 es el estado justo después de cargar. La aplicación lo cambia 
 
 Apagar, reiniciar o recrear los contenedores **no borra datos**: la base vive en el volumen `mysql_data` y las fotos en `vetlink_uploads`. Al volver a encender, `migrate` comprueba que no haya nada pendiente y termina.
 
+### Scripts y sus opciones
+
+Todos se ejecutan desde la carpeta `VetLink`: los `.sh` en Git Bash (Windows), Linux o macOS, y los `.ps1` en PowerShell. Las opciones se pueden combinar (por ejemplo `--si --sin-respaldo`), y todos los `.sh` aceptan `--help` para ver su ayuda. ⚠️ marca lo que **borra datos**.
+
+**`scripts/migrate.sh`**: crea o actualiza la base. Corre solo en cada `docker compose up`; a mano casi nunca hace falta.
+
+| Opción | Qué hace |
+|---|---|
+| *(ninguna)* | Aplica las migraciones pendientes (respalda antes si hay cambios) |
+| `--estado` | Solo muestra cuáles están aplicadas y cuáles pendientes. No cambia nada |
+| `--sin-respaldo` | Aplica sin hacer el respaldo previo en `respaldos/` |
+
+**`scripts/reset-db.sh`** ⚠️: borra la base de desarrollo y la crea de cero.
+
+| Opción | Qué hace |
+|---|---|
+| *(ninguna)* | Respalda, borra la base y la vuelve a crear. Pide escribir `BORRAR` |
+| `--si` | No pregunta (para usarlo desde otros scripts) |
+| `--incluir-uploads` | ⚠️ Borra también las fotos y adjuntos subidos |
+| `--sin-respaldo` | No respalda antes de borrar |
+| `--sin-levantar` | Borra, pero no vuelve a encender los servicios |
+
+**`scripts/semilla-pruebas.sh`** ⚠️: vacía las tablas y carga los 500 registros de prueba (cuentas con contraseña `123456V`).
+
+| Opción | Qué hace |
+|---|---|
+| *(ninguna)* | Vacía las tablas y carga la semilla. Pide escribir `BORRAR` |
+| `--si` | No pregunta |
+| `--reset` | ⚠️ Antes de cargar, recrea la base desde cero con `reset-db.sh` |
+| `--verificar` | Solo comprueba que los datos estén bien. No cambia nada |
+
+**`scripts/actualizar-ip.sh` / `.ps1`**: pone en `.env` la IPv4 actual para que el QR abra en la misma Wi-Fi.
+
+| Bash | PowerShell | Qué hace |
+|---|---|---|
+| *(ninguna)* | *(ninguna)* | Detecta la IP, la guarda en `IP=` y reinicia Spring y FastAPI |
+| `192.168.1.50` | `-Ip 192.168.1.50` | Usa esa IP en vez de detectarla |
+| `--sin-reiniciar` | `-SinReiniciar` | Solo cambia el `.env` |
+
+**`scripts/actualizar-tunel.sh` / `.ps1`**: levanta el túnel de Cloudflare y pone su URL en el `.env` para que el QR abra desde cualquier red ([sección 10](#10-qr-accesible-desde-internet)).
+
+| Bash | PowerShell | Qué hace |
+|---|---|---|
+| *(ninguna)* | *(ninguna)* | Levanta el túnel (o reutiliza el que corre), guarda su URL en `PUBLIC_BASE_URL`, pone `USAR_PUBLIC_BASE_URL=true` y recrea Spring y FastAPI |
+| `--nuevo` | `-Nuevo` | Reinicia el túnel para obtener una URL nueva |
+| `--apagar` | `-Apagar` | Detiene el túnel y vuelve a la IP (`USAR_PUBLIC_BASE_URL=false`) |
+| `--sin-reiniciar` | `-SinReiniciar` | No recrea Spring ni FastAPI |
+| — | `-InstalarInicio` | Lo ejecuta solo cada vez que inicias sesión en Windows |
+| — | `-QuitarInicio` | Deja de ejecutarlo al iniciar sesión |
+
 ### Depurar con los puertos internos abiertos
 
 Solo para desarrollo, nunca para la demostración. Publica Spring (8080), FastAPI (8000) y MySQL (`MYSQL_PORT`, por defecto 3307) en `127.0.0.1`:
