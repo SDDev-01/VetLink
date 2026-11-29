@@ -176,7 +176,7 @@ services:
   # abrir puertos: docker compose --profile tunel up -d tunel ; luego docker compose logs tunel
   # muestra una URL https://....trycloudflare.com -> ponla en PUBLIC_BASE_URL y reinicia fastapi.
   tunel:
-    image: cloudflare/cloudflared:2024.12.2
+    image: docker.io/cloudflare/cloudflared:2024.12.2
     profiles: ["tunel"]
     restart: unless-stopped
     command: tunnel --no-autoupdate --url http://nginx:80

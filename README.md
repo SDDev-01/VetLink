@@ -401,7 +401,7 @@ Si lo cambias a mano, recrea los servicios: `docker compose up -d --force-recrea
 
 ### Túnel rápido con un comando
 
-El servicio `tunel` (perfil `tunel` de `compose.yaml`, imagen `cloudflare/cloudflared`) crea una URL `https://....trycloudflare.com` sin cuenta, sin dominio y sin abrir puertos. El script lo levanta, espera la URL, la escribe en `PUBLIC_BASE_URL`, pone `USAR_PUBLIC_BASE_URL=true` y recrea Spring y FastAPI. Funciona con Docker o Podman y solo toca esas dos líneas del `.env`.
+El servicio `tunel` (perfil `tunel` de `compose.yaml`, imagen `cloudflare/cloudflared`) crea una URL `https://....trycloudflare.com` sin cuenta, sin dominio y sin abrir puertos. El script lo levanta, espera la URL, la escribe en `PUBLIC_BASE_URL`, pone `USAR_PUBLIC_BASE_URL=true` y recrea Spring y FastAPI. Funciona con Docker o Podman y solo toca esas dos líneas del `.env`. Con Podman el túnel corre como contenedor aparte (`vetlink_tunel_libre`) en la red de VetLink, porque podman-compose no deja recrear Spring sin recrear también el túnel (y eso cambiaría la URL). Al final el script comprueba que Spring y FastAPI tomaron la nueva dirección y que la URL responde; la primera respuesta puede tardar hasta un par de minutos.
 
 ```bash
 bash scripts/actualizar-tunel.sh              # Git Bash (Windows), Linux o macOS: levanta o reutiliza el túnel
@@ -474,6 +474,7 @@ MSYS_NO_PATHCONV=1 docker run --rm --network vetlink_vetlink_net --env-file .env
 | **502 Bad Gateway** | Spring o FastAPI todavía están arrancando. Espera y recarga; si sigue, `docker compose logs spring` |
 | "El servicio de pasaportes no está disponible" | FastAPI está caído: `docker compose logs fastapi`. El resto de la aplicación sigue funcionando |
 | `the input device is not a TTY` en Git Bash | Agrega `-T` a `docker compose run`/`exec` (los scripts ya lo hacen) |
+| `short-name resolution enforced but cannot prompt without a TTY` (Podman) | Una imagen sin registro en el nombre. Las de `compose.yaml` deben llevar el registro completo, p. ej. `docker.io/cloudflare/cloudflared:...` |
 | Errores raros en los `.sh` en Windows | Clonaste con finales de línea CRLF. Vuelve a clonar (el repositorio obliga a usar LF en los `.sh`) |
 
 ## 13. Estructura del repositorio
