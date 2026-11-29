@@ -401,7 +401,7 @@ Si lo cambias a mano, recrea los servicios: `docker compose up -d --force-recrea
 
 ### Túnel rápido con un comando
 
-El servicio `tunel` (perfil `tunel` de `compose.yaml`, imagen `cloudflare/cloudflared`) crea una URL `https://....trycloudflare.com` sin cuenta, sin dominio y sin abrir puertos. El script lo levanta, espera la URL, la escribe en `PUBLIC_BASE_URL`, pone `USAR_PUBLIC_BASE_URL=true` y recrea Spring y FastAPI. Funciona con Docker o Podman y solo toca esas dos líneas del `.env`. Con Podman el túnel corre como contenedor aparte (`vetlink_tunel_libre`) en la red de VetLink, porque podman-compose no deja recrear Spring sin recrear también el túnel (y eso cambiaría la URL). Al final el script comprueba que Spring y FastAPI tomaron la nueva dirección y que la URL responde; la primera respuesta puede tardar hasta un par de minutos.
+El servicio `tunel` (perfil `tunel` de `compose.yaml`, imagen `docker.io/cloudflare/cloudflared`) crea una URL `https://....trycloudflare.com` sin cuenta, sin dominio y sin abrir puertos. El script lo levanta, espera la URL, la escribe en `PUBLIC_BASE_URL`, pone `USAR_PUBLIC_BASE_URL=true` y recrea Spring y FastAPI. Funciona con Docker o Podman y solo toca esas dos líneas del `.env`. Con Podman el túnel corre como contenedor aparte (`vetlink_tunel_libre`) en la red de VetLink, porque podman-compose no deja recrear Spring sin recrear también el túnel (y eso cambiaría la URL). Al final el script comprueba que Spring y FastAPI tomaron la nueva dirección y que la URL responde; la primera respuesta puede tardar hasta un par de minutos.
 
 ```bash
 bash scripts/actualizar-tunel.sh              # Git Bash (Windows), Linux o macOS: levanta o reutiliza el túnel
@@ -417,7 +417,23 @@ powershell -ExecutionPolicy Bypass -File scripts\actualizar-tunel.ps1 -Apagar   
 
 Después genera un QR nuevo en «Compartir historial»: los QR creados antes conservan la dirección con la que se generaron.
 
-**Cuándo cambia la URL.** El túnel rápido entrega una URL nueva **cada vez que el contenedor `tunel` arranca**: al reiniciar el equipo, al cerrar Docker Desktop o si el servidor se apaga. Mientras siga corriendo, la URL no cambia. Basta con volver a ejecutar el script; si el túnel ya está corriendo, reutiliza su URL y no cambia nada.
+**Cuándo cambia la URL.** El túnel rápido entrega una URL nueva **cada vez que arranca**: al reiniciar el equipo, al cerrar Docker Desktop o si el servidor se apaga. Mientras siga corriendo, la URL no cambia. Ojo: todos los servicios tienen `restart: unless-stopped`, así que si el túnel estaba encendido al apagar, Docker Desktop lo vuelve a encender solo al arrancar, **con una URL nueva** que el `.env` todavía no conoce.
+
+**Después de reiniciar el equipo** (los QR viejos ya no abren):
+
+1. Abre Docker Desktop (o Podman) y espera a que esté listo.
+2. Ejecuta el script **sin opciones**. No hace falta `docker compose up -d` antes: el script se encarga de todo.
+
+   | Si al ejecutarlo… | El script… |
+   |---|---|
+   | El túnel ya se encendió solo | Lee su URL nueva, la pone en el `.env` y recrea Spring y FastAPI (no reinicia el túnel) |
+   | El túnel está apagado y VetLink encendido | Levanta el túnel y actualiza todo |
+   | Todo está apagado | Levanta el túnel y, con él, Nginx, Spring, FastAPI y MySQL |
+3. Genera un QR nuevo en «Compartir historial».
+
+`--nuevo` / `-Nuevo` solo hace falta para forzar otra URL (por ejemplo, si la actual dejó de responder).
+
+**En el computador de la demo, entra por localhost** (`http://localhost`, o `http://localhost:8081` con Podman rootless), no por la URL del túnel. El QR igual apunta al túnel, porque lo decide `PUBLIC_BASE_URL` en el servidor y no la dirección con la que navegas; por localhost todo va más rápido y sigue funcionando aunque se caiga Internet. La sesión depende de la dirección: si inicias sesión en `localhost`, no quedas dentro en la URL del túnel (y al revés). La URL del túnel es para los celulares que escanean el QR.
 
 **Inicio automático en Windows (opcional).** Para no tener que acordarse después de cada reinicio:
 
@@ -426,7 +442,7 @@ powershell -ExecutionPolicy Bypass -File scripts\actualizar-tunel.ps1 -InstalarI
 powershell -ExecutionPolicy Bypass -File scripts\actualizar-tunel.ps1 -QuitarInicio     # deja de hacerlo
 ```
 
-Crea `VetLink-tunel.cmd` en la carpeta Inicio de Windows (no necesita administrador). Al iniciar sesión espera hasta 5 minutos a que Docker Desktop responda, levanta el túnel (y con él VetLink, si estaba apagado) y actualiza el `.env`. Requisitos: en Docker Desktop activa **Settings → General → Start Docker Desktop when you sign in**. El resultado de cada ejecución queda en `%TEMP%\vetlink-tunel.log`. No cambia `compose.yaml`: si no lo instalas, el túnel solo se levanta cuando ejecutas el script.
+Crea `VetLink-tunel.cmd` en la carpeta Inicio de Windows (no necesita administrador). Al iniciar sesión espera hasta 5 minutos a que Docker Desktop responda, levanta el túnel (y con él VetLink, si estaba apagado) y actualiza el `.env`. Requisitos: en Docker Desktop activa **Settings → General → Start Docker Desktop when you sign in**. El resultado de cada ejecución queda en `%TEMP%\vetlink-tunel.log`. No cambia `compose.yaml`. Si no lo instalas, el túnel se levanta cuando ejecutas el script (o lo reenciende Docker Desktop si quedó encendido al apagar; en ese caso ejecuta el script para actualizar la URL).
 
 **Precauciones.**
 - La URL pública abre **todo VetLink** (también el login), no solo el pasaporte. Con los datos de prueba cargados, cualquiera con la URL podría entrar con las cuentas de prueba. Apágalo al terminar la demo (`--apagar` / `-Apagar`).
