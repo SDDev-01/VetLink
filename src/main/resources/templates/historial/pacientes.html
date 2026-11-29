@@ -22,32 +22,8 @@
                 <div><h1><i class="fas fa-stethoscope vl-ico" aria-hidden="true"></i>Pacientes</h1><p>Mascotas que han tenido al menos una cita contigo.</p></div>
             </div>
 
-            <form class="vl-panel vl-busqueda-cedula" th:action="@{/historial/pacientes}" method="get" role="search" style="margin-bottom:22px">
-                <div class="vl-field">
-                    <label for="cedula"><i class="fas fa-id-card vl-ico" aria-hidden="true"></i>Cédula del dueño</label>
-                    <div class="vl-row" style="gap:10px; flex-wrap:wrap;">
-                        <input type="text" id="cedula" name="cedula" th:value="${cedulaIngresada}"
-                               inputmode="numeric" autocomplete="off" maxlength="15"
-                               th:attr="pattern='[0-9]{' + ${cedulaMin} + ',' + ${cedulaMax} + '}',title='Solo números, entre ' + ${cedulaMin} + ' y ' + ${cedulaMax} + ' dígitos'"
-                               placeholder="Ej.: 1012345678" aria-describedby="cedula-ayuda"
-                               th:classappend="${busqueda.error() != null} ? 'is-invalid'"
-                               th:aria-invalid="${busqueda.error() != null} ? 'true' : null"
-                               style="flex:1; min-width:200px; max-width:320px;">
-                        <button type="submit" class="vl-btn vl-btn-primary"><i class="fas fa-magnifying-glass" aria-hidden="true"></i> Buscar</button>
-                        <a th:if="${busqueda.filtrado() or busqueda.error() != null}" th:href="@{/historial/pacientes}" class="vl-btn vl-btn-ghost">Ver todos</a>
-                    </div>
-                    <small id="cedula-ayuda" class="vl-muted">Busca entre tus pacientes por el número de documento del dueño, sin puntos ni espacios.</small>
-                </div>
-            </form>
-
-            <div class="vl-alert vl-alert-err" role="alert" th:if="${busqueda.error() != null}">
-                <i class="fas fa-triangle-exclamation" aria-hidden="true"></i>
-                <span th:text="${busqueda.error()} + ' Se muestran todos tus pacientes.'"></span>
-            </div>
-            <div class="vl-alert vl-alert-info" role="status" th:if="${busqueda.filtrado() and not #lists.isEmpty(pacientes)}">
-                <i class="fas fa-paw" aria-hidden="true"></i>
-                <span th:text="${#lists.size(pacientes) == 1} ? '1 paciente con dueño de cédula ' + ${busqueda.cedula()} + '.' : ${#lists.size(pacientes)} + ' pacientes con dueño de cédula ' + ${busqueda.cedula()} + '.'"></span>
-            </div>
+            <form th:replace="~{layout/busqueda-cedula :: formulario('/historial/pacientes', 'Busca entre tus pacientes por el número de documento del dueño, sin puntos ni espacios.')}"></form>
+            <th:block th:replace="~{layout/busqueda-cedula :: mensajes(${pacientes}, 'paciente', 'pacientes', 'todos tus pacientes')}"></th:block>
 
             <!--/* Mismo formato de tarjeta que "Mis mascotas" del dueño (vl-salud.css). */-->
             <div class="vl-card-grid vl-pet-grid" id="listaPacientes" th:if="${not #lists.isEmpty(pacientes)}">
@@ -73,11 +49,7 @@
                 </article>
             </div>
 
-            <div class="vl-empty" th:if="${busqueda.filtrado() and #lists.isEmpty(pacientes)}">
-                <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
-                <h4>Sin resultados</h4>
-                <p th:text="'No tienes pacientes cuyo dueño tenga la cédula ' + ${busqueda.cedula()} + '. Revisa el número o vuelve a la lista completa.'"></p>
-            </div>
+            <div th:replace="~{layout/busqueda-cedula :: sinResultados(${pacientes}, 'pacientes tuyos')}"></div>
 
             <div class="vl-empty" th:if="${not busqueda.filtrado() and #lists.isEmpty(pacientes)}">
                 <i class="fas fa-paw" aria-hidden="true"></i>

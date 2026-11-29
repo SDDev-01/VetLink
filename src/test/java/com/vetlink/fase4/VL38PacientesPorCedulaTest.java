@@ -18,7 +18,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** VL-38: "Mis pacientes" del veterinario se busca por la cédula del dueño, sin ampliar el alcance. */
+/** VL-38: "Pacientes" (veterinario) y "Mascotas" (recepción) se buscan por la cédula del dueño, sin ampliar el alcance. */
 class VL38PacientesPorCedulaTest extends PruebaWebBase {
 
     @Autowired PacientesVeterinarioService pacientesService;
@@ -82,7 +82,7 @@ class VL38PacientesPorCedulaTest extends PruebaWebBase {
         }
         mockMvc.perform(get("/historial/pacientes").param("cedula", "99999999").with(como(vet)))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("No tienes pacientes cuyo dueño tenga la cédula 99999999")));
+                .andExpect(content().string(containsString("No hay pacientes tuyos cuyo dueño tenga la cédula 99999999")));
     }
 
     @Test
@@ -98,5 +98,40 @@ class VL38PacientesPorCedulaTest extends PruebaWebBase {
         assertThat(r.error()).isNull();
         assertThat(r.cedula()).isEqualTo("1012345678");
         assertThat(r.pacientes()).extracting(Mascota::getIdMascota).containsExactly(m.getIdMascota());
+    }
+
+    @SuppressWarnings("unchecked")
+    private Collection<Integer> mascotasRecepcion(Usuario recepcion, String cedula) throws Exception {
+        var req = get("/recepcion/mascotas").with(como(recepcion));
+        if (cedula != null) req = req.param("cedula", cedula);
+        var model = mockMvc.perform(req).andExpect(status().isOk()).andReturn().getModelAndView().getModel();
+        return ((Collection<Mascota>) model.get("mascotas")).stream().map(Mascota::getIdMascota).toList();
+    }
+
+    @Test
+    void recepcionBuscaPorCedulaSoloEnSuClinica() throws Exception {
+        var clinica = crearClinica();
+        var otraClinica = crearClinica();
+        var vet = crearVeterinario(clinica);
+        var vetOtra = crearVeterinario(otraClinica);
+        var recepcion = crearRecepcionista(clinica, false);
+        var recepcionOtra = crearRecepcionista(otraClinica, false);
+        var ana = duenioConCedula();
+        var luis = duenioConCedula();
+        var m1 = atendida(ana, vet, clinica, 9);
+        var deLuis = atendida(luis, vet, clinica, 10);
+        var anaEnOtra = atendida(ana, vetOtra, otraClinica, 11);
+        sincronizar();
+
+        assertThat(mascotasRecepcion(recepcion, null)).containsExactlyInAnyOrder(m1.getIdMascota(), deLuis.getIdMascota());
+        assertThat(mascotasRecepcion(recepcion, ana.getNumeroDocumento())).containsExactly(m1.getIdMascota());
+        assertThat(mascotasRecepcion(recepcionOtra, ana.getNumeroDocumento())).containsExactly(anaEnOtra.getIdMascota());
+
+        mockMvc.perform(get("/recepcion/mascotas").param("cedula", "abc").with(como(recepcion)))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("La cédula debe tener solo números")));
+        mockMvc.perform(get("/recepcion/mascotas").param("cedula", "99999999").with(como(recepcion)))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("No hay mascotas en tu clínica cuyo dueño tenga la cédula 99999999")));
     }
 }

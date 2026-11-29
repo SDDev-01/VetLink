@@ -1,0 +1,46 @@
+<!--/* Búsqueda de mascotas por cédula del dueño, compartida por "Pacientes" (veterinario)
+   y "Mascotas" (recepción). Usa del modelo: busqueda (PacientesVeterinarioService.Resultado),
+   cedulaIngresada, cedulaMin y cedulaMax. */-->
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!--/* accion: URL del listado. ayuda: texto bajo el campo. */-->
+<form th:fragment="formulario(accion, ayuda)" class="vl-panel vl-busqueda-cedula" th:action="@{${accion}}" method="get" role="search" style="margin-bottom:22px">
+    <div class="vl-field">
+        <label for="cedula"><i class="fas fa-id-card vl-ico" aria-hidden="true"></i>Cédula del dueño</label>
+        <div class="vl-row" style="gap:10px; flex-wrap:wrap;">
+            <input type="text" id="cedula" name="cedula" th:value="${cedulaIngresada}"
+                   inputmode="numeric" autocomplete="off" maxlength="15"
+                   th:attr="pattern='[0-9]{' + ${cedulaMin} + ',' + ${cedulaMax} + '}',title='Solo números, entre ' + ${cedulaMin} + ' y ' + ${cedulaMax} + ' dígitos'"
+                   placeholder="Ej.: 1012345678" aria-describedby="cedula-ayuda"
+                   th:classappend="${busqueda.error() != null} ? 'is-invalid'"
+                   th:aria-invalid="${busqueda.error() != null} ? 'true' : null"
+                   style="flex:1; min-width:200px; max-width:320px;">
+            <button type="submit" class="vl-btn vl-btn-primary"><i class="fas fa-magnifying-glass" aria-hidden="true"></i> Buscar</button>
+            <a th:if="${busqueda.filtrado() or busqueda.error() != null}" th:href="@{${accion}}" class="vl-btn vl-btn-ghost">Ver todos</a>
+        </div>
+        <small id="cedula-ayuda" class="vl-muted" th:text="${ayuda}">Ayuda</small>
+    </div>
+</form>
+
+<!--/* lista: resultados. singular / plural: "paciente" / "pacientes". todos: "todos tus pacientes". */-->
+<th:block th:fragment="mensajes(lista, singular, plural, todos)">
+    <div class="vl-alert vl-alert-err" role="alert" th:if="${busqueda.error() != null}">
+        <i class="fas fa-triangle-exclamation" aria-hidden="true"></i>
+        <span th:text="${busqueda.error()} + ' Se muestran ' + ${todos} + '.'"></span>
+    </div>
+    <div class="vl-alert vl-alert-info" role="status" th:if="${busqueda.filtrado() and not #lists.isEmpty(lista)}">
+        <i class="fas fa-paw" aria-hidden="true"></i>
+        <span th:text="${#lists.size(lista) == 1} ? '1 ' + ${singular} + ' con dueño de cédula ' + ${busqueda.cedula()} + '.' : ${#lists.size(lista)} + ' ' + ${plural} + ' con dueño de cédula ' + ${busqueda.cedula()} + '.'"></span>
+    </div>
+</th:block>
+
+<!--/* Estado vacío cuando la búsqueda no encuentra nada. */-->
+<div th:fragment="sinResultados(lista, ambito)" class="vl-empty" th:if="${busqueda.filtrado() and #lists.isEmpty(lista)}">
+    <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+    <h4>Sin resultados</h4>
+    <p th:text="'No hay ' + ${ambito} + ' cuyo dueño tenga la cédula ' + ${busqueda.cedula()} + '. Revisa el número o vuelve a la lista completa.'"></p>
+</div>
+
+</body>
+</html>
