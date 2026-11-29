@@ -7,7 +7,7 @@ import java.util.List;
 
 /**
  * Reglas de negocio configurables en un solo lugar (prefijo {@code vetlink.reglas}).
- * Los valores por defecto están documentados en REGLAS_NEGOCIO.md y se pueden cambiar
+ * Los valores por defecto están documentados en docs/REGLAS_NEGOCIO.md y se pueden cambiar
  * en application.properties o con variables de entorno (p. ej. VETLINK_REGLAS_MARGENINICIOATENCIONMIN).
  *
  * @param duracionServicioPorDefectoMin  duración usada cuando la clínica no definió la del servicio.

@@ -133,7 +133,7 @@ Si prefieres llenarlo a mano, copia `.env.example` como `.env`; ahí está expli
 
 `scripts/migrate.sh` valida estas variables antes de tocar la base y se detiene con un mensaje claro si falta alguna o si las contraseñas de aplicación no tienen el formato correcto.
 
-Las reglas de negocio (anticipación, expiración de reservas, horizonte de agenda, tamaños de archivo…) están en `src/main/resources/application.properties` bajo `vetlink.reglas.*`; ver `REGLAS_NEGOCIO.md`.
+Las reglas de negocio (anticipación, expiración de reservas, horizonte de agenda, tamaños de archivo…) están en `src/main/resources/application.properties` bajo `vetlink.reglas.*`; ver [`docs/REGLAS_NEGOCIO.md`](docs/REGLAS_NEGOCIO.md).
 
 ## 4. Instalación desde cero
 
@@ -436,7 +436,7 @@ Por privacidad, la página pública del pasaporte no muestra diagnósticos ni me
 
 ## 11. Pruebas
 
-GitHub Actions corre las dos suites en cada Pull Request (`.github/workflows/ci.yml`); el job de FastAPI también ejecuta las migraciones **dos veces** para comprobar que repetirlas no falla ni duplica nada. Resultados de la última ejecución: `PRUEBAS_RESULTADOS.md`.
+GitHub Actions corre las dos suites en cada Pull Request (`.github/workflows/ci.yml`); el job de FastAPI también ejecuta las migraciones **dos veces** para comprobar que repetirlas no falla ni duplica nada. Resultados de la última ejecución: [`docs/PRUEBAS_RESULTADOS.md`](docs/PRUEBAS_RESULTADOS.md).
 
 **Spring** (perfil de pruebas con H2, no necesita MySQL):
 
@@ -493,10 +493,10 @@ scripts/semilla-pruebas.sh    Carga los datos de prueba (destructivo)
 scripts/actualizar-ip.sh/.ps1 Pone en .env la IPv4 actual (QR del pasaporte)
 scripts/actualizar-tunel.sh/.ps1 Levanta el túnel de Cloudflare y pone su URL en .env
 nginx/                        Configuración del proxy inverso
-docs/                         Contrato entre Spring y FastAPI
+docs/                         Contrato Spring ↔ FastAPI, reglas de negocio y resultados de pruebas
 compose.yaml                  Los servicios
 .env.example                  Plantilla de variables (sin secretos)
-REGLAS_NEGOCIO.md, API_REPORTES.md, PLAN_IMPLEMENTACION.md, CAMBIOS_REALIZADOS.md, PRUEBAS_RESULTADOS.md
+.claude/CLAUDE.md             Instrucciones del proyecto para Claude Code
 ```
 
 ## 14. Cómo trabajamos con Git

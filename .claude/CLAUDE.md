@@ -32,18 +32,17 @@ Spring llama a las rutas `/internal/...` de FastAPI con la cabecera `X-Internal-
 | `src/test/` | Pruebas Spring con H2 (perfil `test`). Las pruebas web extienden `support/PruebaWebBase` |
 | `docs-service/` | FastAPI: `app/` (pasaporte, QR, reportes PDF), `tests/` (pytest) y su `Dockerfile` |
 | `database/` | `mydb.sql` (esquema base, V1), `migrations/V*.sql`, `migraciones.txt` (orden de las migraciones), `permisos_fastapi.sql`, `verificar_consistencia.sql`, `pruebas/`. Los `aplicar_V*.sh` están obsoletos |
-| `scripts/` | `migrate.sh` (crea o actualiza la base; lo corre el servicio `migrate` de Compose) y `reset-db.sh` (reinicio destructivo de la base de desarrollo, con respaldo) |
+| `scripts/` | `migrate.sh` (lo corre el servicio `migrate`), `reset-db.sh` y `semilla-pruebas.sh` (destructivos, solo desarrollo), `actualizar-ip` y `actualizar-tunel` (`.sh`/`.ps1`, URL del QR). Opciones: README §9 |
 | `nginx/` | Plantilla del proxy y su README |
-| `docs/` | Contrato Spring ↔ FastAPI |
+| `docs/` | `contrato-documentos.md` (Spring ↔ FastAPI), `REGLAS_NEGOCIO.md`, `PRUEBAS_RESULTADOS.md` |
 | `.github/workflows/ci.yml` | Corre las dos suites de pruebas en cada PR |
-| `*.md` en la raíz | `REGLAS_NEGOCIO.md`, `PLAN_IMPLEMENTACION.md`, `API_REPORTES.md`, `CAMBIOS_REALIZADOS.md`, `PRUEBAS_RESULTADOS.md`, `VETLINK_CHANGELOG.md` |
 
 ## Comandos
 
 No hace falta tener Java, Python ni MySQL instalados. En Windows usa Git Bash (como dice el README) o PowerShell donde se indica. `podman compose` sirve igual que `docker compose`. Con Podman rootless pon `NGINX_HTTP_PORT=8081`.
 
 ```bash
-docker compose up -d --build          # levantar (necesita un .env; ver README §2)
+docker compose up -d --build          # levantar (necesita un .env; ver README §3)
 docker compose ps                     # estado: "Up" no significa "healthy"
 docker compose logs -f spring         # o fastapi, mysql, nginx
 docker compose up -d --build spring   # recompilar y reiniciar solo Spring

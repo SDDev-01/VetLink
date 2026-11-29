@@ -1,4 +1,4 @@
-"""Configuración del servicio, leída de variables de entorno (ver docs/contrato-documentos.md y API_REPORTES.md)."""
+"""Configuración del servicio, leída de variables de entorno (ver docs/contrato-documentos.md)."""
 
 import ipaddress
 import os

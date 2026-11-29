@@ -7,7 +7,7 @@ Fecha de ejecución: 24/11/2026. Todas las cifras de este documento salen de eje
 | Suite | Comando | Resultado |
 |---|---|---|
 | Spring Boot (JUnit, H2) | `./mvnw clean test` | **175 pruebas, 0 fallos, 0 errores** (40 clases) |
-| FastAPI (pytest, unitarias + integración contra la MySQL de Compose con V8) | ver `API_REPORTES.md` | **60 pruebas, 0 fallos** |
+| FastAPI (pytest, unitarias + integración contra la MySQL de Compose con V8) | ver `docs-service/tests/` | **60 pruebas, 0 fallos** |
 | Línea base antes de los cambios | `./mvnw test` | 133 pruebas, 0 fallos |
 | Migración V8 sobre la base real existente | `bash database/aplicar_V8.sh` | Aplicada, con respaldo en `respaldos/`; sin pérdida de filas |
 | Instalación desde cero (`00-init.sh` con V8 y datos demo) | MySQL 8.4 desechable | `Inicialización finalizada`; permisos de Spring y FastAPI creados |
