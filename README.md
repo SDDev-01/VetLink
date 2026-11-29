@@ -338,6 +338,7 @@ El QR y los enlaces del pasaporte usan `PUBLIC_BASE_URL`. Con `http://localhost`
    ```
    La URL del túnel rápido cambia cada vez que se reinicia `tunel`; los QR creados con una URL anterior dejan de abrir.
 3. **Solo misma Wi-Fi**: `IP=<IP del portátil>` en `.env`.
+4. **Cambiar entre túnel e IP sin borrar valores**: deja `PUBLIC_BASE_URL` (túnel) e `IP` en `.env` y usa el interruptor `USAR_PUBLIC_BASE_URL`: `true` usa siempre `PUBLIC_BASE_URL`, `false` usa siempre la IP y vacío deja la regla automática. Después de cambiarlo, recrea `fastapi` y `spring` (los QR ya creados conservan la dirección con la que se generaron).
 
 Por privacidad, la página pública del pasaporte no muestra diagnósticos ni medicamentos (`PASAPORTE_DETALLE_CLINICO=false`).
 

@@ -27,6 +27,8 @@ import java.util.List;
  * @param ip                             DUE-04: IP local del equipo que ejecuta VetLink (variable IP); si se define y la
  *                                       URL pública está vacía o es localhost, los enlaces y QR usan http://IP[:puerto].
  * @param puertoHttp                     puerto publicado por Nginx (NGINX_HTTP_PORT).
+ * @param usarPublicBaseUrl              interruptor USAR_PUBLIC_BASE_URL: "true" usa siempre PUBLIC_BASE_URL,
+ *                                       "false" usa siempre la IP; vacío = regla automática.
  */
 @ConfigurationProperties(prefix = "vetlink.reglas")
 public record ReglasNegocio(
@@ -45,7 +47,8 @@ public record ReglasNegocio(
         String publicBaseUrl,
         Boolean tareasHabilitadas,
         String ip,
-        String puertoHttp) {
+        String puertoHttp,
+        String usarPublicBaseUrl) {
 
     public ReglasNegocio {
         duracionServicioPorDefectoMin = positivo(duracionServicioPorDefectoMin, 30);
@@ -61,7 +64,8 @@ public record ReglasNegocio(
         formatosAdjuntos = formatosAdjuntos == null || formatosAdjuntos.isEmpty()
                 ? List.of("pdf", "jpg", "jpeg", "png") : List.copyOf(formatosAdjuntos);
         zonaHoraria = zonaHoraria == null || zonaHoraria.isBlank() ? "America/Bogota" : zonaHoraria;
-        publicBaseUrl = com.vetlink.comun.web.UrlPublica.resolver(publicBaseUrl, ip, puertoHttp);
+        publicBaseUrl = com.vetlink.comun.web.UrlPublica.resolver(publicBaseUrl, ip, puertoHttp,
+                com.vetlink.comun.web.UrlPublica.modo(usarPublicBaseUrl));
         tareasHabilitadas = tareasHabilitadas == null || tareasHabilitadas;
     }
 

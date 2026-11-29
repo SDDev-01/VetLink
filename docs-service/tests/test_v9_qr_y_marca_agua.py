@@ -4,7 +4,7 @@ import re
 from datetime import date, datetime
 
 from app import pdf
-from app.config import cargar, problemas_url_publica, resolver_url_publica
+from app.config import _modo, cargar, problemas_url_publica, resolver_url_publica
 from app.main import url_publica
 
 
@@ -23,6 +23,23 @@ def test_url_publica_real_tiene_prioridad_sobre_ip():
 def test_sin_ip_se_mantiene_localhost_y_una_ip_invalida_se_ignora():
     assert resolver_url_publica(None, None, None) == "http://localhost"
     assert resolver_url_publica("http://localhost", "no es una ip!", "80") == "http://localhost"
+
+
+def test_interruptor_usar_public_base_url_elige_entre_tunel_e_ip():
+    tunel = "https://abc.trycloudflare.com"
+    # True: siempre PUBLIC_BASE_URL, aunque haya IP.
+    assert resolver_url_publica(tunel, "192.168.1.100", "8081", True) == tunel
+    assert resolver_url_publica("http://localhost:8081", "192.168.1.100", "8081", True) == "http://localhost:8081"
+    # False: siempre la IP con el puerto de Nginx, aunque PUBLIC_BASE_URL sea pública.
+    assert resolver_url_publica(tunel, "192.168.1.100", "8081", False) == "http://192.168.1.100:8081"
+    assert resolver_url_publica("http://localhost:8081", "192.168.1.100", "80", False) == "http://192.168.1.100:8081"
+    # False sin IP válida: se conserva PUBLIC_BASE_URL.
+    assert resolver_url_publica(tunel, "", "8081", False) == tunel
+    # None: regla automática de siempre.
+    assert resolver_url_publica(tunel, "192.168.1.100", "8081", None) == tunel
+    # Lectura de la variable.
+    assert _modo("TRUE") is True and _modo(" false ") is False
+    assert _modo("") is None and _modo(None) is None
 
 
 def test_url_del_qr_usa_la_ip_configurada(monkeypatch):

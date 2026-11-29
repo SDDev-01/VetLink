@@ -21,7 +21,22 @@ public final class UrlPublica {
      * pública real (dominio o túnel) tiene prioridad; sin nada, http://localhost.
      */
     public static String resolver(String publicBaseUrl, String ip, String puerto) {
+        return resolver(publicBaseUrl, ip, puerto, null);
+    }
+
+    /**
+     * Igual que {@link #resolver(String, String, String)}, con el interruptor USAR_PUBLIC_BASE_URL:
+     * <ul>
+     *   <li>{@code TRUE}: siempre PUBLIC_BASE_URL (dominio o túnel), aunque haya IP.</li>
+     *   <li>{@code FALSE}: siempre http://IP[:puerto] si la IP es válida, aunque PUBLIC_BASE_URL sea pública.</li>
+     *   <li>{@code null}: regla automática (la de siempre).</li>
+     * </ul>
+     */
+    public static String resolver(String publicBaseUrl, String ip, String puerto, Boolean usarPublicBaseUrl) {
         String base = publicBaseUrl == null ? "" : publicBaseUrl.strip().replaceAll("/+$", "");
+        if (Boolean.TRUE.equals(usarPublicBaseUrl)) {
+            return base.isEmpty() ? "http://localhost" : base;
+        }
         String laIp = ip == null ? "" : ip.strip();
         URI uri = null;
         try {
@@ -31,14 +46,27 @@ public final class UrlPublica {
         }
         String hostBase = uri == null || uri.getHost() == null ? "" : uri.getHost().toLowerCase(Locale.ROOT);
         boolean baseLocal = base.isEmpty() || List.of("localhost", "127.0.0.1", "0.0.0.0", "[::1]", "::1").contains(hostBase);
-        if (!laIp.isEmpty() && laIp.matches("^[A-Za-z0-9.:-]+$") && baseLocal) {
-            String esquema = uri != null && "https".equalsIgnoreCase(uri.getScheme()) ? "https" : "http";
-            String p = uri != null && uri.getPort() > 0 ? String.valueOf(uri.getPort()) : (puerto == null ? "" : puerto.strip());
+        boolean forzarIp = Boolean.FALSE.equals(usarPublicBaseUrl);
+        if (!laIp.isEmpty() && laIp.matches("^[A-Za-z0-9.:-]+$") && (baseLocal || forzarIp)) {
+            // Esquema y puerto de la URL base solo si es local; con una URL pública forzada a IP, http + puerto de Nginx.
+            boolean usarDatosBase = baseLocal && uri != null;
+            String esquema = usarDatosBase && "https".equalsIgnoreCase(uri.getScheme()) ? "https" : "http";
+            String p = usarDatosBase && uri.getPort() > 0 ? String.valueOf(uri.getPort()) : (puerto == null ? "" : puerto.strip());
             String defecto = "https".equals(esquema) ? "443" : "80";
             String host = laIp.contains(":") ? "[" + laIp + "]" : laIp;
             return esquema + "://" + host + (p.isEmpty() || p.equals(defecto) ? "" : ":" + p);
         }
         return base.isEmpty() ? "http://localhost" : base;
+    }
+
+    /** Lee USAR_PUBLIC_BASE_URL: true/si/1 → TRUE, false/no/0 → FALSE, vacío u otro → null (automático). */
+    public static Boolean modo(String valor) {
+        if (valor == null) return null;
+        return switch (valor.strip().toLowerCase(Locale.ROOT)) {
+            case "true", "si", "sí", "1", "yes" -> Boolean.TRUE;
+            case "false", "no", "0" -> Boolean.FALSE;
+            default -> null;
+        };
     }
 
     public static List<String> problemas(String url) {

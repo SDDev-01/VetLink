@@ -36,7 +36,8 @@ def cargar() -> Config:
         db_password=os.environ.get("DB_PASSWORD", ""),
         internal_token=os.environ.get("INTERNAL_TOKEN", ""),
         public_base_url=resolver_url_publica(os.environ.get("PUBLIC_BASE_URL"), os.environ.get("IP"),
-                                             os.environ.get("NGINX_HTTP_PORT")),
+                                             os.environ.get("NGINX_HTTP_PORT"),
+                                             _modo(os.environ.get("USAR_PUBLIC_BASE_URL"))),
         entorno=os.environ.get("VETLINK_ENTORNO", "desarrollo").strip().lower(),
         # Por privacidad, el pasaporte público no muestra motivos, diagnósticos ni medicamentos
         # salvo que se habilite explícitamente.
@@ -60,22 +61,42 @@ def _host_valido(valor: str) -> bool:
     return all(p and len(p) <= 63 and p.replace("-", "").isalnum() and not p.startswith("-") for p in partes)
 
 
-def resolver_url_publica(public_base_url: str | None, ip: str | None, puerto: str | None) -> str:
-    """DUE-04: URL que va dentro del QR.
+def _modo(valor: str | None) -> bool | None:
+    """Interruptor USAR_PUBLIC_BASE_URL: True/False explícito; vacío u otro valor = automático (None)."""
+    v = (valor or "").strip().lower()
+    if v in ("true", "si", "sí", "1", "yes"):
+        return True
+    if v in ("false", "no", "0"):
+        return False
+    return None
 
-    - Si se configuró IP (p. ej. IP=192.168.1.100) y PUBLIC_BASE_URL está vacía o apunta a
-      localhost, se usa http://IP[:puerto]: el QR abre desde otros dispositivos de la misma red.
-    - Si PUBLIC_BASE_URL es pública (dominio o túnel HTTPS), tiene prioridad.
-    - Sin ninguna de las dos, se usa http://localhost (solo funciona en este equipo).
+
+def resolver_url_publica(public_base_url: str | None, ip: str | None, puerto: str | None,
+                         usar_public_base_url: bool | None = None) -> str:
+    """DUE-04: URL que va dentro del QR. Misma regla que Spring (UrlPublica.resolver).
+
+    Con usar_public_base_url (variable USAR_PUBLIC_BASE_URL):
+    - True: siempre PUBLIC_BASE_URL (dominio o túnel), aunque haya IP.
+    - False: siempre http://IP[:puerto] si la IP es válida, aunque PUBLIC_BASE_URL sea pública.
+    - None (automático):
+      - Si se configuró IP (p. ej. IP=192.168.1.100) y PUBLIC_BASE_URL está vacía o apunta a
+        localhost, se usa http://IP[:puerto]: el QR abre desde otros dispositivos de la misma red.
+      - Si PUBLIC_BASE_URL es pública (dominio o túnel HTTPS), tiene prioridad.
+      - Sin ninguna de las dos, se usa http://localhost (solo funciona en este equipo).
     El puerto es el que publica Nginx (NGINX_HTTP_PORT); el 80 no se escribe.
     """
     base = (public_base_url or "").strip().rstrip("/")
+    if usar_public_base_url is True:
+        return base or "http://localhost"
     ip = (ip or "").strip()
     partes = urlparse(base) if base else None
     host_base = (partes.hostname or "").lower() if partes else ""
-    if ip and _host_valido(ip) and (not base or host_base in _HOSTS_LOCALES):
-        esquema = partes.scheme if partes and partes.scheme in ("http", "https") else "http"
-        p = str(partes.port) if partes and partes.port else (puerto or "").strip()
+    base_local = not base or host_base in _HOSTS_LOCALES
+    if ip and _host_valido(ip) and (base_local or usar_public_base_url is False):
+        # Esquema y puerto de la URL base solo si es local; con una URL pública forzada a IP, http + puerto de Nginx.
+        datos_base = partes if base_local else None
+        esquema = datos_base.scheme if datos_base and datos_base.scheme in ("http", "https") else "http"
+        p = str(datos_base.port) if datos_base and datos_base.port else (puerto or "").strip()
         defecto = "443" if esquema == "https" else "80"
         host = f"[{ip}]" if ":" in ip else ip
         return f"{esquema}://{host}" + ("" if p in ("", defecto) else f":{p}")
