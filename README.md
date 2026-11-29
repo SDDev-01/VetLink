@@ -62,6 +62,7 @@ NGINX_HTTP_PORT=80
 MYSQL_PORT=3307
 RUN_DEMO_SEED=true
 IP=${IP_LOCAL}
+USAR_PUBLIC_BASE_URL=
 EOF
 ```
 
@@ -90,6 +91,7 @@ NGINX_HTTP_PORT=80
 MYSQL_PORT=3307
 RUN_DEMO_SEED=true
 IP=$ipLocal
+USAR_PUBLIC_BASE_URL=
 "@
 [System.IO.File]::WriteAllText((Join-Path $PWD ".env"), $envContent, (New-Object System.Text.UTF8Encoding($false)))
 ```
@@ -122,6 +124,7 @@ Si prefieres llenarlo a mano, copia `.env.example` como `.env`; ahí está expli
 | `INTERNAL_TOKEN` | Token interno Spring/Nginx → FastAPI | Sí |
 | `PUBLIC_BASE_URL` | URL pública de los enlaces y del QR (ver [QR accesible desde Internet](#10-qr-accesible-desde-internet)) | Sí |
 | `IP` | IPv4 local del equipo (los scripts de arriba la detectan solos): con `PUBLIC_BASE_URL=http://localhost`, el QR y los enlaces usan `http://IP` para abrirse desde otros dispositivos de la misma red | No |
+| `USAR_PUBLIC_BASE_URL` | Interruptor del QR: `true` usa siempre `PUBLIC_BASE_URL` (túnel o dominio), `false` usa siempre la `IP`, vacío = automático. Los scripts `actualizar-tunel` lo cambian solos | No (vacío) |
 | `NGINX_HTTP_PORT` | Puerto público (80; con Podman rootless, 8081) | No |
 | `MYSQL_PORT` | Puerto de MySQL en `127.0.0.1` solo con `compose.debug.yaml` (3307) | No |
 | `RUN_DEMO_SEED` | `true` carga los datos de demostración (V6, pasaportes DEMO y las 20 veterinarias de V13) | No (`false`) |
@@ -326,19 +329,58 @@ Los mismos comandos sirven cambiando `docker compose` por `podman compose`. En L
 
 ## 10. QR accesible desde Internet
 
-El QR y los enlaces del pasaporte usan `PUBLIC_BASE_URL`. Con `http://localhost` o una IP privada (`192.168.x.x`), el QR **solo abre en este equipo o en la misma Wi-Fi**. La aplicación lo advierte en «Compartir historial» y en `docker compose logs fastapi`.
+El QR y los enlaces del pasaporte usan `PUBLIC_BASE_URL` o la `IP`. Con `http://localhost` o una IP privada (`192.168.x.x`), el QR **solo abre en este equipo o en la misma Wi-Fi**. La aplicación lo advierte en «Compartir historial» y en `docker compose logs fastapi`.
 
-1. **Producción**: publica Nginx con un dominio y HTTPS, y pon `PUBLIC_BASE_URL=https://tu-dominio` y `VETLINK_ENTORNO=produccion`.
-2. **Pruebas sin dominio (túnel HTTPS gratuito)**:
-   ```bash
-   docker compose --profile tunel up -d tunel
-   docker compose logs tunel | grep trycloudflare   # copia la URL https://....trycloudflare.com
-   # pon esa URL en PUBLIC_BASE_URL dentro de .env y luego:
-   docker compose up -d fastapi spring
-   ```
-   La URL del túnel rápido cambia cada vez que se reinicia `tunel`; los QR creados con una URL anterior dejan de abrir.
-3. **Solo misma Wi-Fi**: `IP=<IP del portátil>` en `.env`.
-4. **Cambiar entre túnel e IP sin borrar valores**: deja `PUBLIC_BASE_URL` (túnel) e `IP` en `.env` y usa el interruptor `USAR_PUBLIC_BASE_URL`: `true` usa siempre `PUBLIC_BASE_URL`, `false` usa siempre la IP y vacío deja la regla automática. Después de cambiarlo, recrea `fastapi` y `spring` (los QR ya creados conservan la dirección con la que se generaron).
+| Opción | Cuándo | Cómo |
+|---|---|---|
+| Misma Wi-Fi | Demo con el celular en la misma red | `IP=<IP del portátil>` en `.env` (`scripts/actualizar-ip.sh` / `.ps1`, sección 3) |
+| Túnel rápido gratuito | Escanear desde datos móviles u otra red, sin dominio | `scripts/actualizar-tunel.sh` / `.ps1` (abajo) |
+| Dominio con HTTPS | Producción | `PUBLIC_BASE_URL=https://tu-dominio`, `USAR_PUBLIC_BASE_URL=true` y `VETLINK_ENTORNO=produccion` |
+
+### Interruptor entre túnel e IP
+
+Puedes tener las dos direcciones en el `.env` y elegir con `USAR_PUBLIC_BASE_URL`:
+
+```
+USAR_PUBLIC_BASE_URL=true    # el QR usa PUBLIC_BASE_URL (túnel o dominio)
+USAR_PUBLIC_BASE_URL=false   # el QR usa http://IP[:NGINX_HTTP_PORT] (misma Wi-Fi)
+USAR_PUBLIC_BASE_URL=        # automático: una PUBLIC_BASE_URL pública gana; si es localhost, se usa la IP
+```
+
+Si lo cambias a mano, recrea los servicios: `docker compose up -d --force-recreate --no-deps fastapi spring` (con Podman, `podman compose ...`). Los scripts de abajo lo hacen solos.
+
+### Túnel rápido con un comando
+
+El servicio `tunel` (perfil `tunel` de `compose.yaml`, imagen `cloudflare/cloudflared`) crea una URL `https://....trycloudflare.com` sin cuenta, sin dominio y sin abrir puertos. El script lo levanta, espera la URL, la escribe en `PUBLIC_BASE_URL`, pone `USAR_PUBLIC_BASE_URL=true` y recrea Spring y FastAPI. Funciona con Docker o Podman y solo toca esas dos líneas del `.env`.
+
+```bash
+bash scripts/actualizar-tunel.sh              # Git Bash (Windows), Linux o macOS: levanta o reutiliza el túnel
+bash scripts/actualizar-tunel.sh --nuevo      # fuerza una URL nueva
+bash scripts/actualizar-tunel.sh --apagar     # detiene el túnel y vuelve a la IP (USAR_PUBLIC_BASE_URL=false)
+```
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\actualizar-tunel.ps1           # PowerShell
+powershell -ExecutionPolicy Bypass -File scripts\actualizar-tunel.ps1 -Nuevo    # URL nueva
+powershell -ExecutionPolicy Bypass -File scripts\actualizar-tunel.ps1 -Apagar   # vuelve a la IP
+```
+
+Después genera un QR nuevo en «Compartir historial»: los QR creados antes conservan la dirección con la que se generaron.
+
+**Cuándo cambia la URL.** El túnel rápido entrega una URL nueva **cada vez que el contenedor `tunel` arranca**: al reiniciar el equipo, al cerrar Docker Desktop o si el servidor se apaga. Mientras siga corriendo, la URL no cambia. Basta con volver a ejecutar el script; si el túnel ya está corriendo, reutiliza su URL y no cambia nada.
+
+**Inicio automático en Windows (opcional).** Para no tener que acordarse después de cada reinicio:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\actualizar-tunel.ps1 -InstalarInicio   # se ejecuta solo al iniciar sesión
+powershell -ExecutionPolicy Bypass -File scripts\actualizar-tunel.ps1 -QuitarInicio     # deja de hacerlo
+```
+
+Crea `VetLink-tunel.cmd` en la carpeta Inicio de Windows (no necesita administrador). Al iniciar sesión espera hasta 5 minutos a que Docker Desktop responda, levanta el túnel (y con él VetLink, si estaba apagado) y actualiza el `.env`. Requisitos: en Docker Desktop activa **Settings → General → Start Docker Desktop when you sign in**. El resultado de cada ejecución queda en `%TEMP%\vetlink-tunel.log`. No cambia `compose.yaml`: si no lo instalas, el túnel solo se levanta cuando ejecutas el script.
+
+**Precauciones.**
+- La URL pública abre **todo VetLink** (también el login), no solo el pasaporte. Con los datos de prueba cargados, cualquiera con la URL podría entrar con las cuentas de prueba. Apágalo al terminar la demo (`--apagar` / `-Apagar`).
+- Cloudflare ofrece el túnel rápido solo para pruebas, sin garantía de disponibilidad. Para una URL fija que no cambie, hace falta un túnel con nombre de Cloudflare y un dominio propio.
 
 Por privacidad, la página pública del pasaporte no muestra diagnósticos ni medicamentos (`PASAPORTE_DETALLE_CLINICO=false`).
 
@@ -399,6 +441,7 @@ scripts/migrate.sh            Crea o actualiza la base (lo usa el servicio migra
 scripts/reset-db.sh           Reinicio destructivo de la base de desarrollo
 scripts/semilla-pruebas.sh    Carga los datos de prueba (destructivo)
 scripts/actualizar-ip.sh/.ps1 Pone en .env la IPv4 actual (QR del pasaporte)
+scripts/actualizar-tunel.sh/.ps1 Levanta el túnel de Cloudflare y pone su URL en .env
 nginx/                        Configuración del proxy inverso
 docs/                         Contrato entre Spring y FastAPI
 compose.yaml                  Los servicios
