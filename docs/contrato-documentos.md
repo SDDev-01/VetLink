@@ -155,6 +155,8 @@ Notas:
 | `DB_USER` (`vetlink_fast`), `DB_PASSWORD` | FastAPI | Usuario de permisos limitados |
 | `INTERNAL_TOKEN` | FastAPI y Spring | Valor de `X-Internal-Token` |
 | `PUBLIC_BASE_URL` | FastAPI | Dirección pública que va en `url` y en el QR (para la demo con celular, la IP del portátil) |
+| `IP`, `NGINX_HTTP_PORT` | FastAPI y Spring | Con `PUBLIC_BASE_URL` vacía o de localhost, el QR usa `http://IP[:puerto]` (misma red) |
+| `USAR_PUBLIC_BASE_URL` | FastAPI y Spring | Interruptor: `true` = siempre `PUBLIC_BASE_URL`; `false` = siempre la IP; vacío = regla automática. Debe tener el mismo valor en los dos servicios |
 | `VETLINK_DOCS_BASE_URL` (`http://fastapi:8000`) | Spring | `vetlink.docs.base-url` |
 | `VETLINK_DOCS_INTERNAL_TOKEN` | Spring | `vetlink.docs.internal-token` (mismo valor que `INTERNAL_TOKEN`) |
 

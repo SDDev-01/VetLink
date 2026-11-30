@@ -74,6 +74,8 @@ services:
       PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost}
       # DUE-04: con IP definida, los enlaces y QR usan http://IP[:NGINX_HTTP_PORT] (misma red).
       IP: ${IP:-}
+      # true = el QR usa siempre PUBLIC_BASE_URL (túnel/dominio); false = siempre la IP; vacío = automático.
+      USAR_PUBLIC_BASE_URL: ${USAR_PUBLIC_BASE_URL:-}
       NGINX_HTTP_PORT: ${NGINX_HTTP_PORT:-80}
       VETLINK_ZONA_HORARIA: America/Bogota
       # Sin esto el JVM corre en UTC: LocalDate.now() se adelanta 5 h y las reglas
@@ -109,6 +111,8 @@ services:
       PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost}
       # DUE-04: IP local del equipo; si PUBLIC_BASE_URL es localhost, el QR usa http://IP[:NGINX_HTTP_PORT].
       IP: ${IP:-}
+      # true = el QR usa siempre PUBLIC_BASE_URL (túnel/dominio); false = siempre la IP; vacío = automático.
+      USAR_PUBLIC_BASE_URL: ${USAR_PUBLIC_BASE_URL:-}
       NGINX_HTTP_PORT: ${NGINX_HTTP_PORT:-80}
       VETLINK_ENTORNO: ${VETLINK_ENTORNO:-desarrollo}
       PASAPORTE_DETALLE_CLINICO: ${PASAPORTE_DETALLE_CLINICO:-false}
@@ -172,7 +176,7 @@ services:
   # abrir puertos: docker compose --profile tunel up -d tunel ; luego docker compose logs tunel
   # muestra una URL https://....trycloudflare.com -> ponla en PUBLIC_BASE_URL y reinicia fastapi.
   tunel:
-    image: cloudflare/cloudflared:2024.12.2
+    image: docker.io/cloudflare/cloudflared:2024.12.2
     profiles: ["tunel"]
     restart: unless-stopped
     command: tunnel --no-autoupdate --url http://nginx:80

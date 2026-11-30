@@ -204,6 +204,26 @@ class DuenioV9Test extends PruebaWebBase {
         assertThat(UrlPublica.resolver("http://localhost", "no válida", "80")).isEqualTo("http://localhost");
     }
 
+    @Test
+    void interruptorUsarPublicBaseUrlEligeEntreTunelEIp() {
+        String tunel = "https://abc.trycloudflare.com";
+        // true: siempre PUBLIC_BASE_URL, aunque haya IP (incluso si es localhost).
+        assertThat(UrlPublica.resolver(tunel, "192.168.1.100", "8081", true)).isEqualTo(tunel);
+        assertThat(UrlPublica.resolver("http://localhost:8081", "192.168.1.100", "8081", true)).isEqualTo("http://localhost:8081");
+        // false: siempre la IP con el puerto de Nginx, aunque PUBLIC_BASE_URL sea pública.
+        assertThat(UrlPublica.resolver(tunel, "192.168.1.100", "8081", false)).isEqualTo("http://192.168.1.100:8081");
+        assertThat(UrlPublica.resolver("http://localhost:8081", "192.168.1.100", "80", false)).isEqualTo("http://192.168.1.100:8081");
+        // false sin IP válida: se conserva PUBLIC_BASE_URL.
+        assertThat(UrlPublica.resolver(tunel, "", "8081", false)).isEqualTo(tunel);
+        // null: regla automática de siempre.
+        assertThat(UrlPublica.resolver(tunel, "192.168.1.100", "8081", null)).isEqualTo(tunel);
+        // Lectura de la variable.
+        assertThat(UrlPublica.modo("TRUE")).isTrue();
+        assertThat(UrlPublica.modo(" false ")).isFalse();
+        assertThat(UrlPublica.modo("")).isNull();
+        assertThat(UrlPublica.modo(null)).isNull();
+    }
+
     // ------------------------------------------------------------------ DUE-07
 
     @Test
