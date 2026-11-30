@@ -93,7 +93,7 @@ class _CanvasNumerado(rl_canvas.Canvas):
 
 
 # DUE-05: marca de agua con el logo oficial de VetLink (copiado de
-# src/main/resources/static/resource/1-removebg-preview.png).
+# src/main/resources/static/resource/marca/isologo.png).
 MARCA_AGUA_PATH = os.path.join(os.path.dirname(__file__), "static", "vetlink-logo.png")
 MARCA_AGUA_OPACIDAD = 0.08  # 8 %: visible pero no compite con el texto
 MARCA_AGUA_ANCHO = 130 * mm

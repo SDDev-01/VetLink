@@ -26,6 +26,7 @@ body.dashboard-body { padding-top: 0 !important; letter-spacing: normal !importa
     width: 40px; height: 40px; border-radius: 12px; background: rgba(255,255,255,0.15);
     display: flex; align-items: center; justify-content: center; font-size: var(--fs-subtitulo);
 }
+.sidebar-logo { height: 44px; width: auto; display: block; }
 .avatar-wrapper { position: relative; }
 .status-indicator {
     position: absolute; bottom: -1px; right: -1px; width: 10px; height: 10px;

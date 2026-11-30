@@ -86,11 +86,16 @@ public class VeterinariaInfoService {
                 .toList();
     }
 
-    /** URL del logo: la subida (servida por /directorio/{id}/logo) o la imagen por defecto. */
+    /**
+     * URL del logo: la subida (servida por /directorio/{id}/logo) o la imagen por defecto.
+     * El "?v=" cambia con cada logo nuevo para que el navegador no muestre el anterior desde su caché.
+     */
     public static String logoUrl(Veterinaria v) {
         if (v == null) return "/resource/veterinaria-default.svg";
         String logo = v.getLogo();
-        if (logo != null && logo.startsWith("veterinarias/")) return "/directorio/" + v.getIdVeterinaria() + "/logo";
+        if (logo != null && logo.startsWith("veterinarias/")) {
+            return "/directorio/" + v.getIdVeterinaria() + "/logo?v=" + Integer.toHexString(logo.hashCode());
+        }
         return "/resource/veterinaria-default.svg";
     }
 
