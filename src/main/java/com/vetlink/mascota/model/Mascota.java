@@ -63,12 +63,14 @@ public class Mascota {
     /**
      * VL-22: dirección para mostrar la foto. Las fotos antiguas que son URL se usan tal cual;
      * las subidas se sirven por /mascotas/{id}/foto (con control de acceso). null = sin foto.
+     * El "?v=" cambia con cada foto nueva (cada subida tiene otro nombre de archivo): así el
+     * navegador no sigue mostrando la foto anterior que guardó en caché.
      */
     @Transient
     public String getFotoUrl() {
         if (foto == null || foto.isBlank()) return null;
         if (foto.regionMatches(true, 0, "http", 0, 4)) return foto;
-        return "/mascotas/" + idMascota + "/foto";
+        return "/mascotas/" + idMascota + "/foto?v=" + Integer.toHexString(foto.hashCode());
     }
 
     @Transient
