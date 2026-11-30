@@ -126,7 +126,7 @@ function renderCards(data) {
                 <div class="rating-tag" style="left:14px; right:auto; background:#dcfce7; color:#15803d;">En VetLink</div>
             </div>
             <div class="vet-details">
-                <p class="badge-top" style="background:#e0e7ff; color:#4338ca; margin-bottom:10px">${(v.servicios || []).slice(0, 2).join(" • ") || "Consulta General"}</p>
+                <p class="badge-top" style="background:#e0e7ff; color:#4338ca; margin-bottom:10px">${(v.servicios || []).slice(0, 2).join(" • ") || "Consulta general"}</p>
                 <h3>${v.nombre}</h3>
                 <p><i class="fas fa-map-marker-alt"></i> ${v.ciudad || "Colombia"} ${v.distancia != null ? `· <strong>${v.distancia.toFixed(1)} km</strong>` : ""}</p>
                 <a href="/directorio/${v.id}" class="vl-btn vl-btn-ghost vl-btn-sm" style="margin-top:8px;" onclick="event.stopPropagation();">Ver perfil</a>

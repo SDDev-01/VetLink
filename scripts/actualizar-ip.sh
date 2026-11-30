@@ -7,6 +7,7 @@
 #   bash scripts/actualizar-ip.sh                 detecta la IPv4 y la guarda
 #   bash scripts/actualizar-ip.sh 192.168.1.50    usa esa IP (si la detección elige otro adaptador)
 #   bash scripts/actualizar-ip.sh --sin-reiniciar solo cambia el .env
+#   bash scripts/actualizar-ip.sh --podman        reinicia con Podman en vez de Docker
 #
 # Funciona en Git Bash (Windows), Linux y macOS. Solo toca la línea IP= del .env
 # (la agrega si no existe); no muestra ni cambia las contraseñas.
@@ -19,11 +20,15 @@ cd "${RAIZ}"
 info()  { printf '[ip] %s\n' "$*"; }
 error() { printf '[ip] ERROR: %s\n' "$*" >&2; exit 1; }
 
+# shellcheck source=motor.sh
+source "${RAIZ}/scripts/motor.sh"
+
 REINICIAR=1; IP_MANUAL=""
 for arg in "$@"; do
     case "${arg}" in
         --sin-reiniciar) REINICIAR=0 ;;
-        -h|--help) sed -n '2,13p' "${BASH_SOURCE[0]}"; exit 0 ;;
+        --podman|--docker) motor_opcion "${arg}" ;;
+        -h|--help) sed -n '2,14p' "${BASH_SOURCE[0]}"; exit 0 ;;
         *) IP_MANUAL="${arg}" ;;
     esac
 done
@@ -61,11 +66,17 @@ rm -f "${tmp}"
 
 info "IP en .env: ${ip_anterior:-(vacía)} -> ${ip_nueva}"
 
-if (( REINICIAR )) && docker compose ps -q spring >/dev/null 2>&1 && [[ -n "$(docker compose ps -q spring 2>/dev/null)" ]]; then
+# Solo se reinicia si Spring está corriendo; sin Docker ni Podman, solo se cambia el .env.
+spring_corriendo=""
+if (( REINICIAR )) && ( motor_preparar false ) >/dev/null 2>&1; then
+    motor_preparar error
+    spring_corriendo=$(motor_contenedor "$(motor_proyecto "${RAIZ}")" spring)
+fi
+if [[ -n "${spring_corriendo}" ]]; then
     info "Reiniciando Spring y FastAPI para que tomen la nueva IP..."
-    docker compose up -d spring fastapi
+    dc up -d spring fastapi
     info "Listo. Los QR nuevos usarán http://${ip_nueva} (Spring tarda ~30 s en arrancar)."
 else
-    info "Listo. Al levantar VetLink (docker compose up -d) los QR usarán http://${ip_nueva}."
+    info "Listo. Al levantar VetLink (${MOTOR_COMPOSE:-docker compose} up -d) los QR usarán http://${ip_nueva}."
 fi
 info "Desde el celular, conectado a la MISMA red, prueba primero: http://${ip_nueva}/login"

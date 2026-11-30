@@ -1,10 +1,10 @@
 package com.vetlink.mascota.controller;
 
 import com.vetlink.cita.repository.CitaRepository;
+import com.vetlink.historial.service.PacientesVeterinarioService;
 import com.vetlink.mascota.dto.MascotaForm;
 import com.vetlink.mascota.model.Mascota;
 import com.vetlink.mascota.repository.EspecieRepository;
-import com.vetlink.mascota.repository.MascotaRepository;
 import com.vetlink.mascota.repository.RazaRepository;
 import com.vetlink.mascota.service.MascotaService;
 import com.vetlink.security.VetlinkUserPrincipal;
@@ -27,23 +27,24 @@ import org.springframework.web.bind.annotation.*;
 public class RecepcionMascotaController {
 
     private final MascotaService mascotaService;
-    private final MascotaRepository mascotaRepository;
     private final EspecieRepository especieRepository;
     private final RazaRepository razaRepository;
     private final TutorRepository tutorRepository;
     private final CitaRepository citaRepository;
     private final com.vetlink.mascota.service.GestionMascotaService gestion;
     private final com.vetlink.mascota.service.RazaCatalogoService catalogoRazas;
+    private final PacientesVeterinarioService busquedaCedula;
 
-    public RecepcionMascotaController(MascotaService mascotaService, MascotaRepository mascotaRepository,
+    public RecepcionMascotaController(MascotaService mascotaService,
                                        EspecieRepository especieRepository, RazaRepository razaRepository,
                                        TutorRepository tutorRepository, CitaRepository citaRepository,
                                        com.vetlink.mascota.service.GestionMascotaService gestion,
-                                       com.vetlink.mascota.service.RazaCatalogoService catalogoRazas) {
+                                       com.vetlink.mascota.service.RazaCatalogoService catalogoRazas,
+                                       PacientesVeterinarioService busquedaCedula) {
         this.gestion = gestion;
         this.catalogoRazas = catalogoRazas;
+        this.busquedaCedula = busquedaCedula;
         this.mascotaService = mascotaService;
-        this.mascotaRepository = mascotaRepository;
         this.especieRepository = especieRepository;
         this.razaRepository = razaRepository;
         this.tutorRepository = tutorRepository;
@@ -52,16 +53,16 @@ public class RecepcionMascotaController {
 
     @GetMapping
     public String listar(@AuthenticationPrincipal VetlinkUserPrincipal principal,
-                          @RequestParam(required = false) String q, Model model) {
+                          @RequestParam(name = "cedula", required = false) String cedula, Model model) {
         cargarShell(model, principal);
         Integer idVeterinaria = principal.getUsuario().getRecepcionista().getVeterinaria().getIdVeterinaria();
-        var mascotas = mascotaRepository.buscarConCitaEnVeterinaria(idVeterinaria);
-        if (q != null && !q.isBlank()) {
-            String qLower = q.toLowerCase();
-            mascotas = mascotas.stream().filter(m -> m.getNombre().toLowerCase().contains(qLower)).toList();
-        }
-        model.addAttribute("mascotas", mascotas);
-        model.addAttribute("q", q);
+        // Búsqueda por cédula del dueño, siempre dentro de las mascotas de esta clínica.
+        var resultado = busquedaCedula.buscarEnVeterinaria(idVeterinaria, cedula);
+        model.addAttribute("mascotas", resultado.pacientes());
+        model.addAttribute("busqueda", resultado);
+        model.addAttribute("cedulaIngresada", cedula == null ? "" : cedula.strip());
+        model.addAttribute("cedulaMin", PacientesVeterinarioService.CEDULA_MIN);
+        model.addAttribute("cedulaMax", PacientesVeterinarioService.CEDULA_MAX);
         return "recepcion/mascotas/lista";
     }
 

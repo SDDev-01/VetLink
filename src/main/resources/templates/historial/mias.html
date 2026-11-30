@@ -17,7 +17,7 @@
         <div class="vl-section vl-section-active">
             <div class="vl-section-head">
                 <div>
-                    <h1>Historial clínico</h1>
+                    <h1><i class="fas fa-notes-medical vl-ico" aria-hidden="true"></i>Historial clínico</h1>
                     <p th:if="${usuario.rol.name() == 'RECEPCIONISTA'}">Consulta (solo lectura) de los expedientes de pacientes con citas autorizadas en tu veterinaria.</p>
                     <p th:if="${usuario.rol.name() == 'TUTOR'}">Un expediente por mascota con sus consultas, vacunas y documentos.</p>
                 </div>

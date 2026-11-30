@@ -16,7 +16,7 @@
     <section class="container">
         <div class="vl-section vl-section-active">
             <div class="vl-section-head">
-                <div><h1>Chat</h1>
+                <div><h1><i class="fas fa-comment-medical vl-ico" aria-hidden="true"></i>Chat</h1>
                     <p th:switch="${usuario.rol.name()}">
                         <span th:case="'TUTOR'">Escribe a tus veterinarias. Solo ves tus conversaciones.</span>
                         <span th:case="'VETERINARIO'">Conversaciones con los tutores de pacientes que has atendido.</span>

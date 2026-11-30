@@ -84,7 +84,7 @@
                             <div class="vl-cita-side"><span th:replace="~{layout/dashboard-shell :: estado(${c.estado})}"></span></div>
                         </a>
                     </div>
-                    <p th:if="${#lists.isEmpty(proximasCitas)}" style="color:#94a3b8; font-size:0.85rem;">Sin citas próximas.</p>
+                    <p th:if="${#lists.isEmpty(proximasCitas)}" style="color:#94a3b8; font-size:var(--fs-texto);">Sin citas próximas.</p>
                     <th:block th:unless="${#lists.isEmpty(eventos)}">
                         <div class="vl-form-section-title" style="margin-top:22px;"><i class="fas fa-timeline" aria-hidden="true"></i> Novedades</div>
                         <ul class="vl-trace">
@@ -132,7 +132,7 @@
                                 <h5 th:text="${h.diagnostico}">Diagnóstico</h5>
                                 <p><strong>Motivo:</strong> <span th:text="${h.motivoConsulta}"></span></p>
                                 <p th:if="${h.observaciones}"><strong>Observaciones:</strong> <span th:text="${h.observaciones}"></span></p>
-                                <p style="color:#94a3b8; font-size:0.78rem; margin-top:6px;">Próxima cita sugerida: <span th:text="${h.proximaCita != null ? h.proximaCita : 'Sin control programado'}"></span></p>
+                                <p style="color:#94a3b8; font-size:var(--fs-texto); margin-top:6px;">Próxima cita sugerida: <span th:text="${h.proximaCita != null ? h.proximaCita : 'Sin control programado'}"></span></p>
                             </div>
                         </div>
                     </div>

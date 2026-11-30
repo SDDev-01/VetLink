@@ -12,6 +12,7 @@
 #                                                (respalda, borra el volumen de MySQL y aplica las migraciones)
 #   bash scripts/semilla-pruebas.sh --si         sin preguntar
 #   bash scripts/semilla-pruebas.sh --verificar  solo ejecuta las comprobaciones (no cambia nada)
+#   bash scripts/semilla-pruebas.sh --podman     usa Podman en vez de Docker (también lo pasa a reset-db.sh)
 #
 # Pasos:
 #   1. (--reset) reset-db.sh --si --sin-levantar, luego MySQL + servicio «migrate» (esquema completo).
@@ -34,19 +35,22 @@ cd "${RAIZ}"
 info()  { printf '[semilla] %s\n' "$*"; }
 error() { printf '[semilla] ERROR: %s\n' "$*" >&2; exit 1; }
 
+# shellcheck source=motor.sh
+source "${RAIZ}/scripts/motor.sh"
+
 RESET=0; CONFIRMADO=0; SOLO_VERIFICAR=0
 for arg in "$@"; do
     case "${arg}" in
         --reset) RESET=1 ;;
         --si) CONFIRMADO=1 ;;
         --verificar) SOLO_VERIFICAR=1 ;;
-        -h|--help) sed -n '2,29p' "${BASH_SOURCE[0]}"; exit 0 ;;
+        --podman|--docker) motor_opcion "${arg}" ;;
+        -h|--help) sed -n '2,28p' "${BASH_SOURCE[0]}"; exit 0 ;;
         *) error "Opción desconocida: ${arg}" ;;
     esac
 done
 
-command -v docker >/dev/null 2>&1 || error "No se encontró «docker»."
-docker compose version >/dev/null 2>&1 || error "«docker compose» no está disponible."
+motor_preparar error
 [[ -f .env ]] || error "No existe .env (ver README)."
 if grep -Eq '^VETLINK_ENTORNO=produccion' .env; then
     error "VETLINK_ENTORNO=produccion en .env: este script es solo para desarrollo."
@@ -57,7 +61,7 @@ GENERADOR="database/pruebas/semilla_500.py"
 VERIFICACION="database/pruebas/verificar_semilla_500.sql"
 
 # Cliente MySQL como root dentro del contenedor (la contraseña no sale del contenedor).
-mysql_root() { docker compose exec -T mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" exec mysql -uroot --default-character-set=utf8mb4 "$MYSQL_DATABASE" "$@"' mysql "$@"; }
+mysql_root() { dc exec -T mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" exec mysql -uroot --default-character-set=utf8mb4 "$MYSQL_DATABASE" "$@"' mysql "$@"; }
 valor() { mysql_root --batch --skip-column-names -e "$1"; }
 
 tablas_funcionales() {
@@ -121,27 +125,27 @@ fi
 if (( RESET )); then
     info "1/5 Recreando la base desde cero con scripts/reset-db.sh..."
     bash scripts/reset-db.sh --si --sin-levantar
-    docker compose up -d --wait mysql
+    motor_levantar_mysql "${RAIZ}"
     info "Aplicando el esquema (servicio «migrate»)..."
-    docker compose run --rm -T migrate
+    dc run --rm -T migrate
 else
     info "1/5 Sin --reset: se reutiliza la estructura actual."
-    docker compose up -d --wait mysql
+    motor_levantar_mysql "${RAIZ}"
 fi
 [[ "$(valor "SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'mascota'" | tr -d '\r')" == "1" ]] \
     || error "La base no tiene el esquema de VetLink. Ejecuta: bash scripts/migrate.sh"
 
 # 2. Sin escrituras de la aplicación durante la carga.
 info "2/5 Deteniendo Spring y FastAPI..."
-docker compose stop spring fastapi >/dev/null 2>&1 || true
+dc stop spring fastapi >/dev/null 2>&1 || true
 
 # 3. Vaciar y cargar.
 info "3/5 Generando la semilla y cargándola..."
-docker image inspect "${IMAGEN_PYTHON}" >/dev/null 2>&1 || docker pull -q "${IMAGEN_PYTHON}" >/dev/null
-docker run --rm -i -e TZ=America/Bogota "${IMAGEN_PYTHON}" python - --resumen < "${GENERADOR}"
+dk image inspect "${IMAGEN_PYTHON}" >/dev/null 2>&1 || dk pull -q "${IMAGEN_PYTHON}" >/dev/null
+dk run --rm -i -e TZ=America/Bogota "${IMAGEN_PYTHON}" python - --resumen < "${GENERADOR}"
 semilla_sql="$(mktemp)"
 trap 'rm -f "${semilla_sql}"' EXIT
-docker run --rm -i -e TZ=America/Bogota "${IMAGEN_PYTHON}" python - < "${GENERADOR}" > "${semilla_sql}"
+dk run --rm -i -e TZ=America/Bogota "${IMAGEN_PYTHON}" python - < "${GENERADOR}" > "${semilla_sql}"
 {
     echo "SET FOREIGN_KEY_CHECKS = 0;"
     while IFS= read -r t; do
@@ -154,18 +158,17 @@ info "Semilla cargada."
 
 # 4. Adjuntos (PDF) en el volumen de uploads, en las rutas que guarda archivo_historial.
 info "4/5 Escribiendo los PDF adjuntos en el volumen de uploads..."
-docker compose up --no-start spring >/dev/null 2>&1 || true
-proyecto="${COMPOSE_PROJECT_NAME:-$(docker inspect -f '{{ index .Config.Labels "com.docker.compose.project" }}' "$(docker compose ps -a -q mysql | head -n1)")}"
-vol_uploads=$(docker volume ls -q --filter "label=com.docker.compose.project=${proyecto}" \
-                                  --filter "label=com.docker.compose.volume=vetlink_uploads")
+dc up --no-start spring >/dev/null 2>&1 || true
+proyecto=$(motor_proyecto "${RAIZ}")
+vol_uploads=$(motor_volumen "${proyecto}" vetlink_uploads)
 if [[ -n "${vol_uploads}" ]]; then
-    docker run --rm -i -v "${vol_uploads}:/u" "${IMAGEN_PYTHON}" python - --adjuntos /u < "${GENERADOR}"
+    dk run --rm -i -v "${vol_uploads}:/u" "${IMAGEN_PYTHON}" python - --adjuntos /u < "${GENERADOR}"
 else
     printf '[semilla] AVISO: no se encontró el volumen de uploads; los PDF adjuntos no se escribieron.\n' >&2
 fi
 
 # 5. Levantar y verificar.
 info "5/5 Levantando los servicios..."
-docker compose up -d
+dc up -d
 verificar
-info "Listo. Spring tarda ~1 minuto en arrancar: docker compose logs -f spring"
+info "Listo. Spring tarda ~1 minuto en arrancar: ${MOTOR_COMPOSE} logs -f spring"

@@ -17,7 +17,7 @@
         <div class="vl-section vl-section-active">
             <div class="vl-hero">
                 <div>
-                    <h1 th:text="'Atendiendo a ' + ${cita.mascota.nombre}">Atención</h1>
+                    <h1><i class="fas fa-stethoscope vl-ico" aria-hidden="true"></i><span th:text="'Atendiendo a ' + ${cita.mascota.nombre}">Atención</span></h1>
                     <p th:text="${cita.servicio.nombreServicio} + ' · ' + ${cita.mascota.especie.nombreEspecie} + ' ' + ${cita.mascota.raza.nombreRaza} + ' · ' + ${cita.mascota.edadTexto} + ' · Tutor: ' + ${cita.mascota.tutor.nombre} + ' ' + ${cita.mascota.tutor.apellido}"></p>
                     <p class="vl-small" th:if="${cita.inicioAtencion}" th:text="'Iniciada a las ' + ${@fmt.hora(cita.inicioAtencion)}"></p>
                 </div>

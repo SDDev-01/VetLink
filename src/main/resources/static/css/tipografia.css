@@ -1,0 +1,24 @@
+/* =========================================================
+   VETLINK · SISTEMA TIPOGRÁFICO
+   Solo existen 3 tamaños de letra en toda la interfaz.
+   Cualquier font-size del proyecto debe usar una de estas
+   variables; la jerarquía se marca con peso y color.
+   Se importa al inicio de color_global.css y dashboard.css.
+   Los selectores base van en :where() (especificidad 0) para
+   que cualquier regla del proyecto los pueda refinar.
+   ========================================================= */
+:root {
+    --fs-titulo: 1.75rem;      /* 28px: títulos de página y cifras destacadas */
+    --fs-subtitulo: 1.125rem;  /* 18px: encabezados de sección y de tarjeta */
+    --fs-texto: 0.9375rem;     /* 15px: texto, botones, tablas, labels, badges */
+    /* Única excepción autorizada: el número de la campana de notificaciones,
+       más pequeño para que el ícono de la campana se siga leyendo con claridad. */
+    --fs-insignia: 0.65rem;    /* ~10px: solo .badge de la campana */
+}
+
+:where(body) { font-size: var(--fs-texto); }
+:where(h1, h2) { font-size: var(--fs-titulo); }
+:where(h3, h4) { font-size: var(--fs-subtitulo); }
+:where(h5, h6, small, input, select, textarea, button, table, label, legend, code, pre, kbd) {
+    font-size: var(--fs-texto);
+}

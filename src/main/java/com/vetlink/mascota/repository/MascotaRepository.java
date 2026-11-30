@@ -22,6 +22,12 @@ public interface MascotaRepository extends JpaRepository<Mascota, Integer> {
     @Query("select distinct c.mascota from Cita c where c.veterinaria.idVeterinaria = :idVeterinaria")
     List<Mascota> buscarConCitaEnVeterinaria(@Param("idVeterinaria") Integer idVeterinaria);
 
+    /** Mascotas con alguna cita en esa veterinaria cuyo dueño actual tiene ese número de documento (cédula). */
+    @Query("select distinct c.mascota from Cita c "
+            + "where c.veterinaria.idVeterinaria = :idVeterinaria and c.mascota.tutor.numeroDocumento = :documento")
+    List<Mascota> buscarConCitaEnVeterinariaPorDocumentoDuenio(@Param("idVeterinaria") Integer idVeterinaria,
+                                                               @Param("documento") String documento);
+
     /** Mascotas con cita en la clínica en alguno de los estados dados. */
     @Query("select distinct c.mascota from Cita c where c.veterinaria.idVeterinaria = :idVeterinaria and c.estado in :estados")
     List<Mascota> buscarConCitaEnVeterinariaYEstados(@Param("idVeterinaria") Integer idVeterinaria,
@@ -30,6 +36,15 @@ public interface MascotaRepository extends JpaRepository<Mascota, Integer> {
     /** Mascotas que tienen o tuvieron alguna cita con el veterinario (los cupos sin mascota no cuentan). */
     @Query("select distinct c.mascota from Cita c where c.veterinario.idUsuario = :idVeterinario")
     List<Mascota> buscarConCitaConVeterinario(@Param("idVeterinario") Integer idVeterinario);
+
+    /**
+     * Pacientes del veterinario (misma regla que buscarConCitaConVeterinario: tienen o tuvieron
+     * alguna cita con él) cuyo dueño actual tiene ese número de documento (cédula).
+     */
+    @Query("select distinct c.mascota from Cita c "
+            + "where c.veterinario.idUsuario = :idVeterinario and c.mascota.tutor.numeroDocumento = :documento")
+    List<Mascota> buscarConCitaConVeterinarioPorDocumentoDuenio(@Param("idVeterinario") Integer idVeterinario,
+                                                                @Param("documento") String documento);
 
     @Query("select distinct c.mascota from Cita c where c.veterinario.idUsuario = :idVeterinario and c.estado in :estados")
     List<Mascota> buscarConCitaConVeterinarioYEstados(@Param("idVeterinario") Integer idVeterinario,

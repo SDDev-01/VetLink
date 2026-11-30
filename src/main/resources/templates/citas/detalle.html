@@ -17,7 +17,7 @@
         <div class="vl-section vl-section-active">
             <div class="vl-section-head">
                 <div>
-                    <h1 th:text="'Cita de ' + ${cita.mascota.nombre}">Cita</h1>
+                    <h1><i class="fas fa-calendar-check vl-ico" aria-hidden="true"></i><span th:text="'Cita de ' + ${cita.mascota.nombre}">Cita</span></h1>
                     <p th:text="${@fmt.fechaLarga(cita.fecha)} + ' · ' + ${@fmt.rango(cita.hora, cita.duracionMin)}"></p>
                 </div>
                 <a th:href="@{/citas/mias}" class="vl-btn vl-btn-ghost"><i class="fas fa-arrow-left" aria-hidden="true"></i> Mis citas</a>

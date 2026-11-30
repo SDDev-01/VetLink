@@ -9,6 +9,7 @@ import com.vetlink.historial.repository.ArchivoHistorialRepository;
 import com.vetlink.historial.service.ArchivoClinicoService;
 import com.vetlink.historial.service.ExpedienteService;
 import com.vetlink.historial.service.HistorialClinicoService;
+import com.vetlink.historial.service.PacientesVeterinarioService;
 import com.vetlink.mascota.service.MascotaService;
 import com.vetlink.security.AccesoPacienteService;
 import com.vetlink.security.VetlinkUserPrincipal;
@@ -56,14 +57,14 @@ public class HistorialClinicoController {
     private final ExpedienteService expedientes;
     private final VeterinariaInfoService infoVeterinaria;
     private final AuditoriaService auditoria;
-    private final com.vetlink.mascota.repository.MascotaRepository mascotaRepository;
+    private final PacientesVeterinarioService pacientesVeterinario;
 
     public HistorialClinicoController(HistorialClinicoService historialService, MascotaService mascotaService,
                                       CitaRepository citaRepository, CarnetVacunaService carnetVacunaService,
                                       ArchivoHistorialRepository archivoRepository, ArchivoClinicoService archivoClinicoService,
                                       AccesoPacienteService accesoPacienteService, ExpedienteService expedientes,
                                       VeterinariaInfoService infoVeterinaria, AuditoriaService auditoria,
-                                      com.vetlink.mascota.repository.MascotaRepository mascotaRepository) {
+                                      PacientesVeterinarioService pacientesVeterinario) {
         this.historialService = historialService;
         this.mascotaService = mascotaService;
         this.citaRepository = citaRepository;
@@ -74,7 +75,7 @@ public class HistorialClinicoController {
         this.expedientes = expedientes;
         this.infoVeterinaria = infoVeterinaria;
         this.auditoria = auditoria;
-        this.mascotaRepository = mascotaRepository;
+        this.pacientesVeterinario = pacientesVeterinario;
     }
 
     /** Tutor: sus carpetas. */
@@ -87,11 +88,13 @@ public class HistorialClinicoController {
     }
 
     /**
-     * VETERINARIO: lista de pacientes con relación clínica.
+     * VETERINARIO: lista de pacientes con relación clínica, con búsqueda opcional por la
+     * cédula del dueño (solo dentro de sus propios pacientes).
      * RECEPCIONISTA: gestor de expedientes de solo lectura (no es una copia del módulo Mascotas).
      */
     @GetMapping("/pacientes")
-    public String misPacientes(@AuthenticationPrincipal VetlinkUserPrincipal principal, Model model) {
+    public String misPacientes(@RequestParam(name = "cedula", required = false) String cedula,
+                               @AuthenticationPrincipal VetlinkUserPrincipal principal, Model model) {
         var usuario = principal.getUsuario();
         if (usuario.getRol() == Rol.RECEPCIONISTA) {
             cargarShell(model, principal, "historial");
@@ -100,7 +103,13 @@ public class HistorialClinicoController {
             return "historial/mias";
         }
         cargarShell(model, principal, "pacientes");
-        model.addAttribute("pacientes", mascotaRepository.buscarConCitaConVeterinario(usuario.getIdUsuario()));
+        var resultado = pacientesVeterinario.buscar(usuario.getIdUsuario(), cedula);
+        model.addAttribute("pacientes", resultado.pacientes());
+        model.addAttribute("busqueda", resultado);
+        // Se devuelve a la vista lo que escribió el usuario (recortado) para que pueda corregirlo.
+        model.addAttribute("cedulaIngresada", cedula == null ? "" : cedula.strip());
+        model.addAttribute("cedulaMin", PacientesVeterinarioService.CEDULA_MIN);
+        model.addAttribute("cedulaMax", PacientesVeterinarioService.CEDULA_MAX);
         return "historial/pacientes";
     }
 

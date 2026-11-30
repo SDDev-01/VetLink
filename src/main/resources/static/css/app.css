@@ -2,6 +2,7 @@
 @import url('vl-ui.css');
 @import url('vl-v9.css');
 @import url('vl-v10.css');
+@import url('vl-salud.css');
 
 /* =========================================================
    VETLINK · APP SHELL COMPARTIDO
@@ -23,7 +24,7 @@ body.dashboard-body { padding-top: 0 !important; letter-spacing: normal !importa
 /* ---------- Detalles del sidebar que faltaban en dashboard.css ---------- */
 .logo-icon {
     width: 40px; height: 40px; border-radius: 12px; background: rgba(255,255,255,0.15);
-    display: flex; align-items: center; justify-content: center; font-size: 1.1rem;
+    display: flex; align-items: center; justify-content: center; font-size: var(--fs-subtitulo);
 }
 .avatar-wrapper { position: relative; }
 .status-indicator {
@@ -44,15 +45,14 @@ body.dashboard-body { padding-top: 0 !important; letter-spacing: normal !importa
     padding: 10px 14px;
     background: rgba(255,255,255,0.12);
     border-radius: 12px;
-    font-size: 0.72rem;
+    font-size: var(--fs-texto);
     letter-spacing: 0.5px;
-    text-transform: uppercase;
     font-weight: 700;
     display: flex;
     align-items: center;
     gap: 8px;
 }
-.sidebar-role-tag i { font-size: 0.85rem; }
+.sidebar-role-tag i { font-size: var(--fs-texto); }
 
 /* ---------- Botones genéricos ---------- */
 .vl-btn {
@@ -61,7 +61,7 @@ body.dashboard-body { padding-top: 0 !important; letter-spacing: normal !importa
     padding: 11px 20px;
     font-family: inherit;
     font-weight: 700;
-    font-size: 0.88rem;
+    font-size: var(--fs-texto);
     cursor: pointer;
     display: inline-flex;
     align-items: center;
@@ -76,7 +76,7 @@ body.dashboard-body { padding-top: 0 !important; letter-spacing: normal !importa
 .vl-btn-danger:hover { background: #fecaca; }
 .vl-btn-success { background: #dcfce7; color: #15803d; }
 .vl-btn-success:hover { background: #bbf7d0; }
-.vl-btn-sm { padding: 7px 13px; font-size: 0.78rem; border-radius: 9px; }
+.vl-btn-sm { padding: 7px 13px; font-size: var(--fs-texto); border-radius: 9px; }
 .vl-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 .vl-btn-icon {
     width: 36px; height: 36px; padding: 0; border-radius: 10px;
@@ -95,15 +95,15 @@ body.dashboard-body { padding-top: 0 !important; letter-spacing: normal !importa
     gap: 16px;
     margin-bottom: 26px;
 }
-.vl-section-head h1 { font-size: 1.9rem; letter-spacing: -1px; color: var(--text, #0f172a); margin-bottom: 4px; }
-.vl-section-head p { color: var(--text-light, #64748b); font-size: 0.95rem; }
+.vl-section-head h1 { font-size: var(--fs-titulo); letter-spacing: -1px; color: var(--text, #0f172a); margin-bottom: 4px; }
+.vl-section-head p { color: var(--text-light, #64748b); font-size: var(--fs-texto); }
 .vl-section-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 
 /* ---------- Filtros / tabs ---------- */
 .vl-filter-bar { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
 .vl-filter-chip {
     padding: 8px 16px; border-radius: 50px; background: #f1f5f9; color: #475569;
-    font-size: 0.82rem; font-weight: 700; cursor: pointer; border: 1px solid transparent;
+    font-size: var(--fs-texto); font-weight: 700; cursor: pointer; border: 1px solid transparent;
     transition: 0.2s;
 }
 .vl-filter-chip:hover { background: #e2e8f0; }
@@ -126,21 +126,21 @@ body.dashboard-body { padding-top: 0 !important; letter-spacing: normal !importa
 .vl-entity-top { display: flex; align-items: center; gap: 14px; }
 .vl-entity-avatar {
     width: 52px; height: 52px; border-radius: 16px; background: var(--primary-light, #dbeafe);
-    display: flex; align-items: center; justify-content: center; font-size: 1.5rem; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: var(--fs-titulo); flex-shrink: 0;
     overflow: hidden;
 }
 .vl-entity-avatar img {
     width: 100%; height: 100%; object-fit: cover; display: block;
 }
 .vl-entity-avatar.inactive { background: #f1f5f9; filter: grayscale(1); opacity: 0.6; }
-.vl-entity-name { font-weight: 800; font-size: 1.05rem; color: var(--text, #0f172a); }
-.vl-entity-sub { font-size: 0.82rem; color: var(--text-light, #64748b); }
-.vl-entity-meta { display: flex; flex-wrap: wrap; gap: 8px; font-size: 0.78rem; color: #64748b; }
+.vl-entity-name { font-weight: 800; font-size: var(--fs-texto); color: var(--text, #0f172a); }
+.vl-entity-sub { font-size: var(--fs-texto); color: var(--text-light, #64748b); }
+.vl-entity-meta { display: flex; flex-wrap: wrap; gap: 8px; font-size: var(--fs-texto); color: #64748b; }
 .vl-entity-meta span { background: #f8fafc; padding: 4px 10px; border-radius: 8px; }
 .vl-entity-actions { display: flex; gap: 8px; margin-top: auto; padding-top: 10px; border-top: 1px solid #f1f5f9; }
 
 /* ---------- Badges de estado ---------- */
-.vl-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 50px; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.3px; text-transform: uppercase; }
+.vl-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 50px; font-size: var(--fs-texto); font-weight: 800; letter-spacing: 0.3px; }
 .vl-badge-ok { background: #dcfce7; color: #15803d; }
 .vl-badge-warn { background: #fef3c7; color: #b45309; }
 .vl-badge-danger { background: #fee2e2; color: #dc2626; }
@@ -152,22 +152,22 @@ body.dashboard-body { padding-top: 0 !important; letter-spacing: normal !importa
 /* Tablas anchas (agenda, reporte): scroll horizontal dentro de la tarjeta en vez de cortarse. */
 .vl-table-wrap > .vl-table { min-width: 640px; }
 .vl-table { width: 100%; border-collapse: collapse; }
-.vl-table th { text-align: left; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.5px; color: #94a3b8; padding: 16px 20px; background: #f8fafc; border-bottom: 1px solid #f1f5f9; }
-.vl-table td { padding: 16px 20px; border-bottom: 1px solid #f8fafc; font-size: 0.9rem; color: #334155; vertical-align: middle; }
+.vl-table th { text-align: left; font-size: var(--fs-texto); letter-spacing: 0.5px; color: #94a3b8; padding: 16px 20px; background: #f8fafc; border-bottom: 1px solid #f1f5f9; }
+.vl-table td { padding: 16px 20px; border-bottom: 1px solid #f8fafc; font-size: var(--fs-texto); color: #334155; vertical-align: middle; }
 .vl-table tr:last-child td { border-bottom: none; }
 .vl-table tr:hover td { background: #fafcff; }
 .vl-table-actions { display: flex; gap: 8px; }
 
 /* ---------- Estado vacío ---------- */
 .vl-empty { text-align: center; padding: 60px 20px; color: #94a3b8; }
-.vl-empty i { font-size: 2.6rem; margin-bottom: 14px; opacity: 0.5; }
-.vl-empty h4 { color: #475569; font-size: 1.05rem; margin-bottom: 6px; }
-.vl-empty p { font-size: 0.88rem; }
+.vl-empty i { font-size: var(--fs-titulo); margin-bottom: 14px; opacity: 0.5; }
+.vl-empty h4 { color: #475569; font-size: var(--fs-texto); margin-bottom: 6px; }
+.vl-empty p { font-size: var(--fs-texto); }
 
 /* ---------- Placeholder "próximamente" ---------- */
 .vl-soon { text-align: center; padding: 80px 30px; color: #94a3b8; }
-.vl-soon i { font-size: 3rem; color: var(--primary-light, #dbeafe); margin-bottom: 18px; }
-.vl-soon h3 { color: var(--text, #0f172a); font-size: 1.3rem; margin-bottom: 8px; }
+.vl-soon i { font-size: var(--fs-titulo); color: var(--primary-light, #dbeafe); margin-bottom: 18px; }
+.vl-soon h3 { color: var(--text, #0f172a); font-size: var(--fs-subtitulo); margin-bottom: 8px; }
 .vl-soon p { max-width: 420px; margin: 0 auto; }
 
 /* =========================================================
@@ -192,31 +192,31 @@ body.dashboard-body { padding-top: 0 !important; letter-spacing: normal !importa
     padding: 22px 26px; border-bottom: 1px solid #f1f5f9; position: sticky; top: 0; background: #fff; z-index: 2;
 }
 .vl-modal-title { display: flex; align-items: center; gap: 12px; }
-.vl-modal-title h3 { font-size: 1.15rem; color: var(--text, #0f172a); letter-spacing: -0.3px; }
+.vl-modal-title h3 { font-size: var(--fs-subtitulo); color: var(--text, #0f172a); letter-spacing: -0.3px; }
 .vl-modal-icon { width: 38px; height: 38px; border-radius: 11px; background: var(--primary-light, #dbeafe); color: var(--primary); display: flex; align-items: center; justify-content: center; }
 .vl-modal-close { background: #f1f5f9; border: none; width: 34px; height: 34px; border-radius: 10px; cursor: pointer; color: #64748b; }
 .vl-modal-close:hover { background: #e2e8f0; color: #0f172a; }
 .vl-modal-body { padding: 24px 26px; }
 .vl-modal-footer { display: flex; justify-content: flex-end; gap: 10px; padding: 18px 26px; border-top: 1px solid #f1f5f9; }
-.vl-confirm-text { color: #475569; font-size: 0.95rem; line-height: 1.6; }
+.vl-confirm-text { color: #475569; font-size: var(--fs-texto); line-height: 1.6; }
 
 /* ---------- Formularios dentro de modales ---------- */
 .vl-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .vl-form-grid .vl-full { grid-column: 1 / -1; }
 .vl-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 4px; }
-.vl-field label { font-size: 0.8rem; font-weight: 700; color: #334155; }
+.vl-field label { font-size: var(--fs-texto); font-weight: 700; color: #334155; }
 .vl-field label .req { color: #ef4444; }
 .vl-field input, .vl-field select, .vl-field textarea {
     border: 1.5px solid #e2e8f0; border-radius: 11px; padding: 11px 14px;
-    font-family: inherit; font-size: 0.9rem; color: #0f172a; transition: 0.2s; background: #fff;
+    font-family: inherit; font-size: var(--fs-texto); color: #0f172a; transition: 0.2s; background: #fff;
 }
 .vl-field input:focus, .vl-field select:focus, .vl-field textarea:focus {
     outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light, #dbeafe);
 }
 .vl-field textarea { resize: vertical; min-height: 80px; }
-.vl-field small.vl-error { color: #dc2626; font-size: 0.75rem; min-height: 14px; }
-.vl-field small.vl-hint { color: #94a3b8; font-size: 0.75rem; }
-.vl-form-section-title { font-weight: 800; font-size: 0.95rem; color: var(--text, #0f172a); margin: 6px 0 14px; display: flex; align-items: center; gap: 8px; }
+.vl-field small.vl-error { color: #dc2626; font-size: var(--fs-texto); min-height: 14px; }
+.vl-field small.vl-hint { color: #94a3b8; font-size: var(--fs-texto); }
+.vl-form-section-title { font-weight: 800; font-size: var(--fs-texto); color: var(--text, #0f172a); margin: 6px 0 14px; display: flex; align-items: center; gap: 8px; }
 .vl-form-section-title i { color: var(--primary); }
 .vl-divider { height: 1px; background: #f1f5f9; margin: 18px 0; }
 
@@ -226,7 +226,7 @@ body.dashboard-body { padding-top: 0 !important; letter-spacing: normal !importa
 .vl-dyn-row input, .vl-dyn-row select { flex: 1; }
 .vl-add-row-btn {
     border: 1.5px dashed #cbd5e1; background: transparent; color: var(--primary);
-    padding: 10px; border-radius: 11px; font-weight: 700; font-size: 0.85rem; cursor: pointer; width: 100%;
+    padding: 10px; border-radius: 11px; font-weight: 700; font-size: var(--fs-texto); cursor: pointer; width: 100%;
 }
 .vl-add-row-btn:hover { background: var(--primary-light, #dbeafe); border-color: var(--primary); }
 
@@ -234,7 +234,7 @@ body.dashboard-body { padding-top: 0 !important; letter-spacing: normal !importa
 #vl-toast-container { position: fixed; bottom: 26px; right: 26px; z-index: 6000; display: flex; flex-direction: column; gap: 10px; }
 .vl-toast {
     background: #0f172a; color: #fff; padding: 14px 18px; border-radius: 13px;
-    display: flex; align-items: center; gap: 12px; font-size: 0.88rem; font-weight: 600;
+    display: flex; align-items: center; gap: 12px; font-size: var(--fs-texto); font-weight: 600;
     box-shadow: 0 15px 30px -8px rgba(0,0,0,.35); opacity: 0; transform: translateX(30px); transition: 0.3s;
     max-width: 340px;
 }
@@ -251,11 +251,11 @@ body.dashboard-body { padding-top: 0 !important; letter-spacing: normal !importa
     content: ''; position: absolute; top: 16px; left: 5px; width: 2px; height: calc(100% + 18px); background: #e2e8f0;
 }
 .vl-timeline-content { flex: 1; background: #f8fafc; border-radius: 14px; padding: 16px 18px; }
-.vl-timeline-content h5 { font-size: 0.92rem; color: var(--text, #0f172a); margin-bottom: 4px; }
-.vl-timeline-content .vl-timeline-date { font-size: 0.75rem; color: #94a3b8; font-weight: 700; text-transform: uppercase; margin-bottom: 8px; display: block; }
-.vl-timeline-content p { font-size: 0.86rem; color: #475569; line-height: 1.55; }
+.vl-timeline-content h5 { font-size: var(--fs-texto); color: var(--text, #0f172a); margin-bottom: 4px; }
+.vl-timeline-content .vl-timeline-date { font-size: var(--fs-texto); color: #94a3b8; font-weight: 700; margin-bottom: 8px; display: block; }
+.vl-timeline-content p { font-size: var(--fs-texto); color: #475569; line-height: 1.55; }
 .vl-tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-.vl-tag { background: #fff; border: 1px solid #e2e8f0; padding: 3px 10px; border-radius: 8px; font-size: 0.72rem; color: #475569; }
+.vl-tag { background: #fff; border: 1px solid #e2e8f0; padding: 3px 10px; border-radius: 8px; font-size: var(--fs-texto); color: #475569; }
 
 /* =========================================================
    DRAWER (PANEL DESLIZANTE) — fichas de mascota, historial,
@@ -285,7 +285,7 @@ body.dashboard-body { padding-top: 0 !important; letter-spacing: normal !importa
 .vl-drawer-header-content { flex: 1; }
 .vl-drawer-tabs { display: flex; gap: 4px; background: #fff; padding: 0 20px; border-bottom: 1px solid #f1f5f9; overflow-x: auto; flex-shrink: 0; }
 .vl-drawer-tab {
-    border: none; background: transparent; padding: 14px 14px; font-size: 0.82rem; font-weight: 700;
+    border: none; background: transparent; padding: 14px 14px; font-size: var(--fs-texto); font-weight: 700;
     color: #94a3b8; cursor: pointer; border-bottom: 2.5px solid transparent; white-space: nowrap; display: flex; align-items: center; gap: 7px;
 }
 .vl-drawer-tab.active { color: var(--primary); border-color: var(--primary); }
@@ -298,11 +298,11 @@ body.dashboard-body { padding-top: 0 !important; letter-spacing: normal !importa
 .vl-profile-head { display: flex; align-items: center; gap: 16px; }
 .vl-profile-avatar-lg {
     width: 72px; height: 72px; border-radius: 20px; background: rgba(255,255,255,0.2);
-    display: flex; align-items: center; justify-content: center; font-size: 2.1rem; overflow: hidden; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: var(--fs-titulo); overflow: hidden; flex-shrink: 0;
 }
 .vl-profile-avatar-lg img { width: 100%; height: 100%; object-fit: cover; }
-.vl-profile-head h2 { font-size: 1.35rem; margin-bottom: 4px; }
-.vl-profile-head .sub { opacity: 0.9; font-size: 0.88rem; }
+.vl-profile-head h2 { font-size: var(--fs-subtitulo); margin-bottom: 4px; }
+.vl-profile-head .sub { opacity: 0.9; font-size: var(--fs-texto); }
 .vl-profile-head .vl-tag-row .vl-tag { background: rgba(255,255,255,0.18); border-color: transparent; color: #fff; }
 
 /* =========================================================
@@ -310,10 +310,10 @@ body.dashboard-body { padding-top: 0 !important; letter-spacing: normal !importa
    ========================================================= */
 .vl-calendar { background: #fff; border-radius: 20px; box-shadow: var(--shadow, 0 10px 25px -5px rgba(0,0,0,.05)); border: 1px solid #f1f5f9; overflow: hidden; }
 .vl-calendar-head { display: flex; align-items: center; justify-content: space-between; padding: 18px 22px; border-bottom: 1px solid #f1f5f9; }
-.vl-calendar-head h4 { font-size: 1.05rem; text-transform: capitalize; }
+.vl-calendar-head h4 { font-size: var(--fs-texto); }
 .vl-calendar-nav { display: flex; gap: 8px; }
 .vl-calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); }
-.vl-calendar-dow { text-align: center; font-size: 0.7rem; font-weight: 800; color: #94a3b8; padding: 10px 0; text-transform: uppercase; border-bottom: 1px solid #f8fafc; }
+.vl-calendar-dow { text-align: center; font-size: var(--fs-texto); font-weight: 800; color: #94a3b8; padding: 10px 0; border-bottom: 1px solid #f8fafc; }
 .vl-calendar-day {
     min-height: 74px; border-right: 1px solid #f8fafc; border-bottom: 1px solid #f8fafc; padding: 6px;
     cursor: pointer; transition: 0.15s; position: relative; display: flex; flex-direction: column; gap: 3px;
@@ -322,12 +322,12 @@ body.dashboard-body { padding-top: 0 !important; letter-spacing: normal !importa
 .vl-calendar-day.vl-day-out { opacity: 0.35; }
 .vl-calendar-day.vl-day-today .vl-day-num { background: var(--primary); color: #fff; }
 .vl-calendar-day.vl-day-selected { background: var(--primary-light, #dbeafe); }
-.vl-day-num { width: 22px; height: 22px; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-size: 0.78rem; font-weight: 700; color: #475569; }
+.vl-day-num { width: 22px; height: 22px; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-size: var(--fs-texto); font-weight: 700; color: #475569; }
 .vl-day-dot-row { display: flex; gap: 3px; flex-wrap: wrap; }
 .vl-day-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--primary); }
 .vl-day-dot.warn { background: #f59e0b; }
 .vl-day-dot.danger { background: #ef4444; }
-.vl-calendar-mini .vl-calendar-day { min-height: 38px; font-size: 0.72rem; }
+.vl-calendar-mini .vl-calendar-day { min-height: 38px; font-size: var(--fs-texto); }
 
 /* Agenda del día seleccionado */
 .vl-agenda-list { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
@@ -341,7 +341,7 @@ body.dashboard-body { padding-top: 0 !important; letter-spacing: normal !importa
 .vl-slots-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; margin-top: 6px; }
 .vl-slot-btn {
     border: 1.5px solid #e2e8f0; background: #fff; border-radius: 10px; padding: 9px 6px;
-    font-size: 0.8rem; font-weight: 700; color: #334155; cursor: pointer; transition: 0.15s; text-align: center;
+    font-size: var(--fs-texto); font-weight: 700; color: #334155; cursor: pointer; transition: 0.15s; text-align: center;
 }
 .vl-slot-btn:hover { border-color: var(--primary); color: var(--primary); }
 .vl-slot-btn.selected { background: var(--primary); border-color: var(--primary); color: #fff; }
@@ -360,19 +360,19 @@ body.dashboard-body { padding-top: 0 !important; letter-spacing: normal !importa
 .vl-carnet-top { display: flex; align-items: center; gap: 16px; position: relative; z-index: 1; }
 .vl-carnet-photo {
     width: 64px; height: 64px; border-radius: 16px; background: rgba(255,255,255,0.2);
-    display: flex; align-items: center; justify-content: center; font-size: 1.8rem; overflow: hidden; border: 2px solid rgba(255,255,255,0.4);
+    display: flex; align-items: center; justify-content: center; font-size: var(--fs-titulo); overflow: hidden; border: 2px solid rgba(255,255,255,0.4);
 }
 .vl-carnet-photo img { width: 100%; height: 100%; object-fit: cover; }
-.vl-carnet-label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 1.5px; opacity: 0.8; font-weight: 700; }
-.vl-carnet-name { font-size: 1.25rem; font-weight: 800; }
-.vl-carnet-meta { font-size: 0.8rem; opacity: 0.85; }
+.vl-carnet-label { font-size: var(--fs-texto); letter-spacing: 1.5px; opacity: 0.8; font-weight: 700; }
+.vl-carnet-name { font-size: var(--fs-subtitulo); font-weight: 800; }
+.vl-carnet-meta { font-size: var(--fs-texto); opacity: 0.85; }
 .vl-carnet-rows { margin-top: 18px; display: flex; flex-direction: column; gap: 10px; position: relative; z-index: 1; }
 .vl-carnet-row {
     background: rgba(255,255,255,0.12); border-radius: 12px; padding: 11px 14px;
     display: flex; justify-content: space-between; align-items: center; backdrop-filter: blur(4px);
 }
-.vl-carnet-row .name { font-weight: 700; font-size: 0.88rem; }
-.vl-carnet-row .dates { font-size: 0.72rem; opacity: 0.85; }
+.vl-carnet-row .name { font-weight: 700; font-size: var(--fs-texto); }
+.vl-carnet-row .dates { font-size: var(--fs-texto); opacity: 0.85; }
 
 /* =========================================================
    NOTIFICACIONES (campana)
@@ -383,22 +383,22 @@ body.dashboard-body { padding-top: 0 !important; letter-spacing: normal !importa
     z-index: 4000; opacity: 0; transform: translateY(-8px); pointer-events: none; transition: 0.2s;
 }
 .vl-notif-panel.open { opacity: 1; transform: translateY(0); pointer-events: auto; }
-.vl-notif-head { padding: 14px 18px; border-bottom: 1px solid #f1f5f9; font-weight: 800; font-size: 0.9rem; }
-.vl-notif-item { display: flex; gap: 12px; padding: 12px 18px; border-bottom: 1px solid #f8fafc; font-size: 0.82rem; color: #334155; }
-.vl-notif-item i { width: 30px; height: 30px; border-radius: 9px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 0.85rem; }
-.vl-notif-empty { padding: 30px 18px; text-align: center; color: #94a3b8; font-size: 0.85rem; }
+.vl-notif-head { padding: 14px 18px; border-bottom: 1px solid #f1f5f9; font-weight: 800; font-size: var(--fs-texto); }
+.vl-notif-item { display: flex; gap: 12px; padding: 12px 18px; border-bottom: 1px solid #f8fafc; font-size: var(--fs-texto); color: #334155; }
+.vl-notif-item i { width: 30px; height: 30px; border-radius: 9px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: var(--fs-texto); }
+.vl-notif-empty { padding: 30px 18px; text-align: center; color: #94a3b8; font-size: var(--fs-texto); }
 .action-circle { position: relative; }
 
 /* =========================================================
    FICHA MÉDICA (historial detallado)
    ========================================================= */
 .vl-medrecord-section { margin-bottom: 20px; }
-.vl-medrecord-section h5 { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.6px; color: #94a3b8; margin-bottom: 8px; font-weight: 800; }
-.vl-medrecord-section p { font-size: 0.92rem; color: #334155; line-height: 1.6; }
+.vl-medrecord-section h5 { font-size: var(--fs-texto); letter-spacing: 0.6px; color: #94a3b8; margin-bottom: 8px; font-weight: 800; }
+.vl-medrecord-section p { font-size: var(--fs-texto); color: #334155; line-height: 1.6; }
 .vl-medrecord-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .vl-medcard { background: #fff; border: 1px solid #f1f5f9; border-radius: 14px; padding: 14px 16px; }
-.vl-medcard strong { display: block; font-size: 0.85rem; margin-bottom: 3px; }
-.vl-medcard span { font-size: 0.78rem; color: #64748b; }
+.vl-medcard strong { display: block; font-size: var(--fs-texto); margin-bottom: 3px; }
+.vl-medcard span { font-size: var(--fs-texto); color: #64748b; }
 
 /* Wizard de agendamiento */
 .vl-wizard-steps { display: flex; align-items: center; gap: 6px; margin-bottom: 22px; }
@@ -410,7 +410,7 @@ body.dashboard-body { padding-top: 0 !important; letter-spacing: normal !importa
 }
 .vl-wizard-option:hover { border-color: var(--primary); background: var(--primary-light, #eff6ff); }
 .vl-wizard-option.selected { border-color: var(--primary); background: var(--primary-light, #eff6ff); }
-.vl-wizard-option .icon { width: 42px; height: 42px; border-radius: 12px; background: #f1f5f9; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0; overflow: hidden; }
+.vl-wizard-option .icon { width: 42px; height: 42px; border-radius: 12px; background: #f1f5f9; display: flex; align-items: center; justify-content: center; font-size: var(--fs-subtitulo); flex-shrink: 0; overflow: hidden; }
 .vl-wizard-option .icon img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 12px; }
 
 /* Perfil (dueño / veterinario) tipo red social */
@@ -418,10 +418,10 @@ body.dashboard-body { padding-top: 0 !important; letter-spacing: normal !importa
     background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark, #1d4ed8) 100%);
     border-radius: 22px; padding: 34px 30px; color: #fff; display: flex; align-items: center; gap: 22px; margin-bottom: 24px;
 }
-.vl-social-avatar { width: 84px; height: 84px; border-radius: 22px; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; font-size: 2.2rem; overflow: hidden; border: 3px solid rgba(255,255,255,0.35); flex-shrink: 0; }
+.vl-social-avatar { width: 84px; height: 84px; border-radius: 22px; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; font-size: var(--fs-titulo); overflow: hidden; border: 3px solid rgba(255,255,255,0.35); flex-shrink: 0; }
 .vl-social-avatar img { width: 100%; height: 100%; object-fit: cover; }
-.vl-social-profile-header h2 { font-size: 1.5rem; margin-bottom: 4px; }
-.vl-social-profile-header p { opacity: 0.9; font-size: 0.9rem; }
+.vl-social-profile-header h2 { font-size: var(--fs-titulo); margin-bottom: 4px; }
+.vl-social-profile-header p { opacity: 0.9; font-size: var(--fs-texto); }
 
 /* =========================================================
    CHAT
@@ -433,30 +433,30 @@ body.dashboard-body { padding-top: 0 !important; letter-spacing: normal !importa
     border-bottom: 1px solid #f8fafc; transition: 0.15s;
 }
 .vl-chat-list-item:hover, .vl-chat-list-item.active { background: var(--primary-light, #eff6ff); }
-.vl-chat-list-avatar { width: 42px; height: 42px; border-radius: 12px; background: var(--primary-light, #dbeafe); display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; overflow: hidden; }
+.vl-chat-list-avatar { width: 42px; height: 42px; border-radius: 12px; background: var(--primary-light, #dbeafe); display: flex; align-items: center; justify-content: center; font-size: var(--fs-subtitulo); flex-shrink: 0; overflow: hidden; }
 .vl-chat-list-avatar img { width: 100%; height: 100%; object-fit: cover; }
-.vl-chat-list-name { font-weight: 700; font-size: 0.88rem; color: #0f172a; }
-.vl-chat-list-preview { font-size: 0.78rem; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 190px; }
-.vl-chat-list-time { font-size: 0.68rem; color: #cbd5e1; margin-left: auto; flex-shrink: 0; }
+.vl-chat-list-name { font-weight: 700; font-size: var(--fs-texto); color: #0f172a; }
+.vl-chat-list-preview { font-size: var(--fs-texto); color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 190px; }
+.vl-chat-list-time { font-size: var(--fs-texto); color: #cbd5e1; margin-left: auto; flex-shrink: 0; }
 
 .vl-chat-panel { background: #fff; border-radius: 20px; box-shadow: var(--shadow, 0 10px 25px -5px rgba(0,0,0,.05)); border: 1px solid #f1f5f9; display: flex; flex-direction: column; overflow: hidden; }
 .vl-chat-panel-head { padding: 16px 20px; border-bottom: 1px solid #f1f5f9; display: flex; align-items: center; gap: 12px; }
 .vl-chat-thread { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 10px; }
 .vl-chat-bubble-row { display: flex; }
 .vl-chat-bubble-row.mine { justify-content: flex-end; }
-.vl-chat-bubble { max-width: 68%; padding: 10px 14px; border-radius: 16px; font-size: 0.86rem; line-height: 1.5; position: relative; }
+.vl-chat-bubble { max-width: 68%; padding: 10px 14px; border-radius: 16px; font-size: var(--fs-texto); line-height: 1.5; position: relative; }
 .vl-chat-bubble-row:not(.mine) .vl-chat-bubble { background: #f1f5f9; color: #0f172a; border-bottom-left-radius: 4px; }
 .vl-chat-bubble-row.mine .vl-chat-bubble { background: var(--primary); color: #fff; border-bottom-right-radius: 4px; }
 .vl-chat-bubble.deleted { font-style: italic; opacity: 0.6; }
-.vl-chat-bubble-time { display: block; font-size: 0.65rem; opacity: 0.7; margin-top: 4px; }
-.vl-chat-bubble-file { display: flex; align-items: center; gap: 6px; font-size: 0.8rem; margin-top: 4px; text-decoration: underline; }
-.vl-chat-bubble-del { position: absolute; top: -8px; right: -8px; width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 1px solid #e2e8f0; color: #94a3b8; font-size: 0.65rem; display: none; align-items: center; justify-content: center; cursor: pointer; }
+.vl-chat-bubble-time { display: block; font-size: var(--fs-texto); opacity: 0.7; margin-top: 4px; }
+.vl-chat-bubble-file { display: flex; align-items: center; gap: 6px; font-size: var(--fs-texto); margin-top: 4px; text-decoration: underline; }
+.vl-chat-bubble-del { position: absolute; top: -8px; right: -8px; width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 1px solid #e2e8f0; color: #94a3b8; font-size: var(--fs-texto); display: none; align-items: center; justify-content: center; cursor: pointer; }
 .vl-chat-bubble-row.mine:hover .vl-chat-bubble-del { display: flex; }
 .vl-chat-input-row { padding: 14px 16px; border-top: 1px solid #f1f5f9; display: flex; gap: 8px; align-items: flex-end; }
-.vl-chat-input-row textarea { flex: 1; border: 1.5px solid #e2e8f0; border-radius: 14px; padding: 10px 14px; font-family: inherit; font-size: 0.86rem; resize: none; max-height: 90px; }
+.vl-chat-input-row textarea { flex: 1; border: 1.5px solid #e2e8f0; border-radius: 14px; padding: 10px 14px; font-family: inherit; font-size: var(--fs-texto); resize: none; max-height: 90px; }
 .vl-chat-input-row textarea:focus { outline: none; border-color: var(--primary); }
 .vl-chat-empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #94a3b8; gap: 10px; }
-.vl-chat-empty i { font-size: 2.4rem; opacity: 0.4; }
+.vl-chat-empty i { font-size: var(--fs-titulo); opacity: 0.4; }
 
 @media (max-width: 900px) {
     .vl-chat-layout { grid-template-columns: 1fr; height: auto; }
@@ -467,18 +467,18 @@ body.dashboard-body { padding-top: 0 !important; letter-spacing: normal !importa
 /* =========================================================
    RESEÑAS Y CALIFICACIONES
    ========================================================= */
-.vl-star-picker { display: flex; gap: 6px; font-size: 1.8rem; color: #e2e8f0; margin: 6px 0 4px; }
+.vl-star-picker { display: flex; gap: 6px; font-size: var(--fs-titulo); color: #e2e8f0; margin: 6px 0 4px; }
 .vl-star-picker i { cursor: pointer; transition: 0.15s; }
 .vl-star-picker i.active { color: #f59e0b; }
 .vl-star-picker i:hover { transform: scale(1.15); }
 
 .vl-review-card { background: #fff; border: 1px solid #f1f5f9; border-radius: 16px; padding: 16px 18px; margin-bottom: 12px; }
 .vl-review-card.reported { border-color: #fecaca; background: #fff7f7; }
-.vl-review-stars { color: #f59e0b; font-size: 0.95rem; margin-bottom: 6px; }
+.vl-review-stars { color: #f59e0b; font-size: var(--fs-texto); margin-bottom: 6px; }
 .vl-review-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-.vl-review-author { font-weight: 700; font-size: 0.85rem; color: #0f172a; }
-.vl-review-date { font-size: 0.72rem; color: #94a3b8; }
-.vl-review-text { font-size: 0.86rem; color: #334155; line-height: 1.55; }
+.vl-review-author { font-weight: 700; font-size: var(--fs-texto); color: #0f172a; }
+.vl-review-date { font-size: var(--fs-texto); color: #94a3b8; }
+.vl-review-text { font-size: var(--fs-texto); color: #334155; line-height: 1.55; }
 .vl-review-actions { display: flex; gap: 8px; margin-top: 10px; }
 .vl-pending-review-row { display: flex; justify-content: space-between; align-items: center; background: #f8fafc; border-radius: 14px; padding: 12px 16px; margin-bottom: 10px; }
 
@@ -489,24 +489,24 @@ body.dashboard-body { padding-top: 0 !important; letter-spacing: normal !importa
     background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
     border-radius: 20px; padding: 20px 24px; color: #fff; display: flex; align-items: center; gap: 16px; margin-bottom: 22px;
 }
-.vl-emergency-banner i { font-size: 1.8rem; }
+.vl-emergency-banner i { font-size: var(--fs-titulo); }
 .vl-emergency-banner .txt { flex: 1; }
-.vl-emergency-banner h4 { font-size: 1.05rem; margin-bottom: 2px; }
-.vl-emergency-banner p { font-size: 0.82rem; opacity: 0.9; }
+.vl-emergency-banner h4 { font-size: var(--fs-texto); margin-bottom: 2px; }
+.vl-emergency-banner p { font-size: var(--fs-texto); opacity: 0.9; }
 
 .vl-etype-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
 .vl-etype-btn {
     border: 1.5px solid #e2e8f0; border-radius: 14px; padding: 16px 14px; text-align: center; cursor: pointer;
     display: flex; flex-direction: column; align-items: center; gap: 8px; transition: 0.15s; background: #fff;
 }
-.vl-etype-btn i { font-size: 1.4rem; color: #dc2626; }
-.vl-etype-btn span { font-size: 0.8rem; font-weight: 700; color: #334155; }
+.vl-etype-btn i { font-size: var(--fs-titulo); color: #dc2626; }
+.vl-etype-btn span { font-size: var(--fs-texto); font-weight: 700; color: #334155; }
 .vl-etype-btn:hover, .vl-etype-btn.selected { border-color: #dc2626; background: #fef2f2; }
 
 .vl-evet-card {
     display: flex; align-items: center; gap: 14px; padding: 14px 16px; border: 1.5px solid #e2e8f0; border-radius: 14px; margin-bottom: 10px;
 }
-.vl-evet-card .icon { width: 44px; height: 44px; border-radius: 12px; background: #fef2f2; color: #dc2626; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0; }
+.vl-evet-card .icon { width: 44px; height: 44px; border-radius: 12px; background: #fef2f2; color: #dc2626; display: flex; align-items: center; justify-content: center; font-size: var(--fs-subtitulo); flex-shrink: 0; }
 
 .vl-emergency-card { border-left: 4px solid #dc2626; }
 .vl-emergency-card.atendida { border-left-color: #22c55e; }
@@ -555,7 +555,7 @@ body.dashboard-body { padding-top: 0 !important; letter-spacing: normal !importa
     height: 1px;
 }
 .vl-estrellas label {
-    font-size: 2rem;
+    font-size: var(--fs-titulo);
     line-height: 1;
     color: #cbd5e1;
     cursor: pointer;
@@ -574,23 +574,23 @@ body.dashboard-body { padding-top: 0 !important; letter-spacing: normal !importa
 
 /* ===== Compartir historial (pasaporte de salud) ===== */
 .vl-pasaporte-head { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark, #1d4ed8) 100%); color: #fff; border-radius: 22px; padding: 22px 24px; margin-bottom: 18px; }
-.vl-pasaporte-head h2 { margin: 0 0 6px; font-size: 1.3rem; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-.vl-pasaporte-head p { margin: 0; opacity: .92; font-size: .9rem; max-width: 720px; }
-.vl-pasaporte-alerta { display: flex; gap: 10px; align-items: flex-start; border-radius: 14px; padding: 12px 14px; margin-bottom: 14px; font-size: .9rem; font-weight: 600; }
+.vl-pasaporte-head h2 { margin: 0 0 6px; font-size: var(--fs-subtitulo); display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.vl-pasaporte-head p { margin: 0; opacity: .92; font-size: var(--fs-texto); max-width: 720px; }
+.vl-pasaporte-alerta { display: flex; gap: 10px; align-items: flex-start; border-radius: 14px; padding: 12px 14px; margin-bottom: 14px; font-size: var(--fs-texto); font-weight: 600; }
 .vl-pasaporte-alerta.error { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
 .vl-pasaporte-alerta.ok { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
 .vl-pasaporte-creado { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; background: #fff; border: 1px solid #bfdbfe; border-radius: 18px; padding: 18px; margin-bottom: 18px; }
 .vl-pasaporte-creado img { border-radius: 12px; border: 1px solid #e2e8f0; max-width: 100%; height: auto; }
 .vl-pasaporte-creado > div { flex: 1 1 220px; min-width: 0; }
-.vl-pasaporte-creado p { margin: 6px 0 10px; font-size: .88rem; color: #475569; }
-.vl-pasaporte-url { width: 100%; min-width: 0; border: 1.5px solid #e2e8f0; border-radius: 11px; padding: 9px 12px; font-family: inherit; font-size: .82rem; color: #0f172a; background: #f8fafc; }
+.vl-pasaporte-creado p { margin: 6px 0 10px; font-size: var(--fs-texto); color: #475569; }
+.vl-pasaporte-url { width: 100%; min-width: 0; border: 1.5px solid #e2e8f0; border-radius: 11px; padding: 9px 12px; font-family: inherit; font-size: var(--fs-texto); color: #0f172a; background: #f8fafc; }
 .vl-pasaporte-form { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; background: #fff; border: 1px solid #f1f5f9; border-radius: 18px; padding: 18px; }
 .vl-pasaporte-form .vl-field { flex: 1 1 200px; margin: 0; }
 .vl-pasaporte-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
 .vl-pasaporte-item { background: #fff; border: 1px solid #f1f5f9; border-radius: 16px; padding: 14px 16px; }
 .vl-pasaporte-item-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-.vl-pasaporte-aperturas { font-size: .82rem; color: #64748b; display: inline-flex; gap: 6px; align-items: center; }
-.vl-pasaporte-fechas { font-size: .82rem; color: #64748b; margin-top: 6px; }
+.vl-pasaporte-aperturas { font-size: var(--fs-texto); color: #64748b; display: inline-flex; gap: 6px; align-items: center; }
+.vl-pasaporte-fechas { font-size: var(--fs-texto); color: #64748b; margin-top: 6px; }
 .vl-pasaporte-activo { display: flex; gap: 14px; align-items: center; margin-top: 12px; flex-wrap: wrap; }
 .vl-pasaporte-activo img { border-radius: 10px; border: 1px solid #e2e8f0; }
 .vl-pasaporte-acciones { flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
