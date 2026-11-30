@@ -6,8 +6,7 @@
 
 <aside th:fragment="sidebar(rolTag, items, seccionActiva)" class="sidebar reveal active" aria-label="Menú principal">
     <div class="sidebar-brand">
-        <div class="logo-icon"><i class="fas fa-paw" aria-hidden="true"></i></div>
-        <span>VetLink</span>
+        <img class="sidebar-logo" th:src="@{/resource/marca/isologo-blanco.png}" alt="VetLink">
     </div>
 
     <div class="sidebar-role-tag" th:text="${rolTag}">Panel</div>

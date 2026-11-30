@@ -9,6 +9,8 @@
     <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
     <link rel="stylesheet" th:href="@{/css/index_style.css}">
     <link rel="stylesheet" th:href="@{/css/color_global.css}">
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" href="/resource/marca/favicon.png">
 </head>
 <body>
     <nav th:replace="~{layout/navbar :: navbar}"></nav>
@@ -247,7 +249,7 @@
     <footer class="main-footer">
         <div class="footer-grid">
             <div class="footer-brand">
-                <div class="logo-white"><i class="fas fa-paw"></i> VetLink</div>
+                <div class="logo-white"><img th:src="@{/resource/marca/isologo-blanco.png}" alt="VetLink"></div>
                 <p>Tecnología al servicio del bienestar animal. Conectamos a dueños de mascotas con clínicas veterinarias.</p>
             </div>
             <div class="footer-links">

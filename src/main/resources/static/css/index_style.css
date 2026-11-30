@@ -470,6 +470,7 @@ section {
 }
 
 .logo-white { color: white; font-size: var(--fs-titulo); font-weight: 800; margin-bottom: 25px; }
+.logo-white img { height: 48px; width: auto; display: block; }
 .footer-links h4 { color: white; margin-bottom: 30px; font-size: var(--fs-subtitulo); }
 .footer-links a {
     display: block;

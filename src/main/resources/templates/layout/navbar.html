@@ -4,7 +4,7 @@
 <html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <body>
 <nav th:fragment="navbar" class="navbar">
-    <a th:href="@{/}" class="logo"><i class="fas fa-paw"></i> VetLink</a>
+    <a th:href="@{/}" class="logo"><img class="logo-img" th:src="@{/resource/marca/isologo.png}" alt="VetLink"></a>
     <div class="nav-menu">
         <a th:href="@{/#servicios}">Servicios</a>
         <a th:href="@{/#beneficios}">Beneficios</a>

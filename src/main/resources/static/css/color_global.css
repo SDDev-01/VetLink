@@ -62,6 +62,8 @@ body {
     outline: none;
 }
 
+.logo-img { height: 40px; width: auto; display: block; }
+
 .logo:hover,
 .logo:focus,
 .logo:active,

@@ -174,7 +174,7 @@ a.vl-drawer-tab { text-decoration: none; }
 .vl-doc-marca { position: relative; isolation: isolate; }
 .vl-doc-marca::before {
     content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-    background: url("/resource/1-removebg-preview.png") center 55% / min(85%, 640px) no-repeat;
+    background: url("/resource/marca/isologo.png") center 55% / min(85%, 640px) no-repeat;
     opacity: .06;
 }
 .vl-doc-logo { width: 72px; height: 72px; object-fit: contain; border-radius: 14px; background: #fff; border: 1px solid var(--vl-borde); padding: 6px; flex-shrink: 0; }
