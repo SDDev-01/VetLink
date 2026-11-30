@@ -27,7 +27,12 @@ param(
     # Uso interno del inicio automático: espera hasta 5 min a que Docker Desktop responda.
     [switch]$EsperarMotor
 )
-$ErrorActionPreference = 'Stop'
+# Los cmdlets se detienen ante cualquier error, pero los programas nativos (docker, podman) no:
+# en Windows PowerShell 5.1, con $ErrorActionPreference='Stop', cualquier línea que escriban en
+# stderr (docker compose escribe ahí su progreso, "Pulling"; cloudflared escribe ahí todo su log)
+# se vuelve un error que detiene el script. Sus fallos se revisan con $LASTEXITCODE o su salida.
+$ErrorActionPreference = 'Continue'
+$PSDefaultParameterValues['*:ErrorAction'] = 'Stop'
 $raiz = Split-Path -Parent $PSScriptRoot
 $envPath = Join-Path $raiz '.env'
 $inicioCmd = Join-Path ([Environment]::GetFolderPath('Startup')) 'VetLink-tunel.cmd'
@@ -101,7 +106,9 @@ function TunelId([switch]$Todos) {
 function UrlsEnLogs {
     $id = TunelId -Todos
     if (-not $id) { return @() }
-    $texto = (& $motor logs $id 2>&1 | Out-String)
+    # cloudflared escribe en stderr; "$_" toma la línea tal cual (Out-String la formatearía como
+    # error y la cortaría al ancho de la consola, partiendo la URL).
+    $texto = (& $motor logs $id 2>&1 | ForEach-Object { "$_" }) -join "`n"
     return @([regex]::Matches($texto, 'https://[a-z0-9-]+\.trycloudflare\.com') | ForEach-Object { $_.Value })
 }
 function QuitarTunelCompose {

@@ -13,7 +13,10 @@ param(
     [string]$Ip = "",
     [switch]$SinReiniciar
 )
-$ErrorActionPreference = 'Stop'
+# Solo los cmdlets se detienen ante errores: en Windows PowerShell 5.1, con 'Stop', lo que docker
+# escribe en stderr (avisos, progreso) se vuelve un error que detiene el script.
+$ErrorActionPreference = 'Continue'
+$PSDefaultParameterValues['*:ErrorAction'] = 'Stop'
 $raiz = Split-Path -Parent $PSScriptRoot
 $envPath = Join-Path $raiz '.env'
 if (-not (Test-Path $envPath)) { throw "No existe .env. Créalo primero (README, sección 3)." }
