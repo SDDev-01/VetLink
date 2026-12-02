@@ -33,6 +33,7 @@ public class RecepcionCitaController {
     private final ServicioVeterinariaRepository servicioVeterinariaRepository;
     private final TutorRepository tutorRepository;
     private final com.vetlink.cita.repository.CitaRepository citaRepository;
+    private final com.vetlink.disponibilidad.service.DisponibilidadService disponibilidad;
 
     static final String MENSAJE_DUENIO_NO_ENCONTRADO = "No hay un dueño registrado con ese documento o correo";
 
@@ -40,7 +41,8 @@ public class RecepcionCitaController {
                                     ServicioRepository servicioRepository, VeterinarioRepository veterinarioRepository,
                                     ServicioVeterinariaRepository servicioVeterinariaRepository,
                                     TutorRepository tutorRepository,
-                                    com.vetlink.cita.repository.CitaRepository citaRepository) {
+                                    com.vetlink.cita.repository.CitaRepository citaRepository,
+                                    com.vetlink.disponibilidad.service.DisponibilidadService disponibilidad) {
         this.citaService = citaService;
         this.mascotaRepository = mascotaRepository;
         this.servicioRepository = servicioRepository;
@@ -48,6 +50,19 @@ public class RecepcionCitaController {
         this.servicioVeterinariaRepository = servicioVeterinariaRepository;
         this.tutorRepository = tutorRepository;
         this.citaRepository = citaRepository;
+        this.disponibilidad = disponibilidad;
+    }
+
+    /** Generación automática e idempotente de la agenda de la clínica (horizonte configurable). */
+    @PostMapping("/generar")
+    public String generarAgenda(@AuthenticationPrincipal VetlinkUserPrincipal principal, RedirectAttributes ra) {
+        Veterinaria veterinaria = miVeterinaria(principal);
+        var r = disponibilidad.generarAgendaClinica(veterinaria.getIdVeterinaria());
+        ra.addFlashAttribute("mensajeOk", r.cuposCreados() == 0
+                ? "La agenda ya estaba al día: no hacía falta crear cupos nuevos."
+                : "Se generaron " + r.cuposCreados() + " cupos nuevos para " + r.veterinarios()
+                  + " veterinario(s) hasta el " + new com.vetlink.comun.web.FormatoVista().fecha(r.hasta()) + ".");
+        return "redirect:/agenda";
     }
 
     @GetMapping("/ofertar")
@@ -86,7 +101,8 @@ public class RecepcionCitaController {
         Veterinaria veterinaria = miVeterinaria(principal);
         cargarShell(model, principal);
         model.addAttribute("veterinaria", veterinaria);
-        model.addAttribute("servicios", servicioRepository.findAll());
+        model.addAttribute("servicios", servicioVeterinariaRepository.findByVeterinaria_IdVeterinaria(veterinaria.getIdVeterinaria())
+                .stream().map(sv -> sv.getServicio()).filter(sv -> !sv.isEmergencia()).toList());
         // VL-06: ya no se listan todas las mascotas; se busca primero al dueño.
         if (buscarDuenio != null && !buscarDuenio.isBlank()) {
             model.addAttribute("buscarDuenio", buscarDuenio.trim());
@@ -102,29 +118,44 @@ public class RecepcionCitaController {
 
     @PostMapping("/agendar")
     public String agendar(@AuthenticationPrincipal VetlinkUserPrincipal principal,
-                           @Valid @ModelAttribute("form") AgendarCitaForm form, BindingResult result, Model model) {
+                           @Valid @ModelAttribute("form") AgendarCitaForm form, BindingResult result, Model model,
+                           RedirectAttributes ra) {
         Veterinaria veterinaria = miVeterinaria(principal);
         form.setIdVeterinaria(veterinaria.getIdVeterinaria());
 
-        if (result.hasErrors()) {
+        // REC-02: el horario se elige en «Horarios disponibles» (cupo, veterinario, fecha y hora llegan del cupo).
+        if (form.getIdCupo() == null && (result.hasFieldErrors("hora") || result.hasFieldErrors("idVeterinario"))) {
+            result.rejectValue("idCupo", "horario.requerido", "Selecciona un horario disponible");
+        }
+        // La clínica la fija el servidor (nunca el navegador): su error de enlace no aplica.
+        boolean hayErrores = result.hasGlobalErrors() || result.getFieldErrors().stream()
+                .anyMatch(e -> !"idVeterinaria".equals(e.getField()));
+        if (hayErrores) {
             recargarAgendar(model, principal, veterinaria, form);
             return "citas/recepcion-agendar";
         }
+        com.vetlink.cita.model.Cita cita;
         try {
-            citaService.agendarComoRecepcionista(form, veterinaria.getIdVeterinaria());
+            // El servicio bloquea el cupo y vuelve a validar disponibilidad, ausencias y cruces.
+            cita = citaService.agendarComoRecepcionista(form, veterinaria.getIdVeterinaria());
         } catch (RuntimeException e) {
             recargarAgendar(model, principal, veterinaria, form);
             model.addAttribute("errorGeneral", e.getMessage());
             return "citas/recepcion-agendar";
         }
-        return "redirect:/reportes/citas?agendada";
+        // REC-05: confirmación y regreso a «Citas de la clínica», en el día de la cita.
+        var fmt = new com.vetlink.comun.web.FormatoVista();
+        ra.addFlashAttribute("mensajeOk", "Cita agendada para " + cita.getMascota().getNombre() + " el "
+                + fmt.fecha(cita.getFecha()) + " a las " + fmt.hora(cita.getHora()) + ". Se notificó al dueño.");
+        return "redirect:/agenda?dia=" + cita.getFecha();
     }
 
     /** Vuelve a pintar el formulario con el dueño de la mascota elegida (si la hay). */
     private void recargarAgendar(Model model, VetlinkUserPrincipal principal, Veterinaria veterinaria, AgendarCitaForm form) {
         cargarShell(model, principal);
         model.addAttribute("veterinaria", veterinaria);
-        model.addAttribute("servicios", servicioRepository.findAll());
+        model.addAttribute("servicios", servicioVeterinariaRepository.findByVeterinaria_IdVeterinaria(veterinaria.getIdVeterinaria())
+                .stream().map(sv -> sv.getServicio()).filter(sv -> !sv.isEmergencia()).toList());
         if (form.getIdMascota() != null) {
             mascotaRepository.findById(form.getIdMascota())
                     .ifPresent(m -> cargarDuenio(model, m.getTutor()));
@@ -138,9 +169,19 @@ public class RecepcionCitaController {
     }
 
     @PostMapping("/{id}/cancelar")
-    public String cancelar(@PathVariable Integer id, @AuthenticationPrincipal VetlinkUserPrincipal principal) {
+    public String cancelar(@PathVariable Integer id, @AuthenticationPrincipal VetlinkUserPrincipal principal,
+                           @RequestParam(required = false) String origen, RedirectAttributes ra) {
         Veterinaria veterinaria = miVeterinaria(principal);
-        citaService.cancelarComoRecepcionista(id, veterinaria.getIdVeterinaria());
+        try {
+            citaService.cancelarComoRecepcionista(id, veterinaria.getIdVeterinaria());
+        } catch (IllegalStateException e) {
+            ra.addFlashAttribute("errorGeneral", e.getMessage());
+            return "redirect:/agenda/" + id;
+        }
+        if ("detalle".equals(origen)) {
+            ra.addFlashAttribute("mensajeOk", "Cita cancelada. Se notificó al dueño.");
+            return "redirect:/agenda/" + id;
+        }
         return "redirect:/reportes/citas?cancelada";
     }
 
@@ -149,8 +190,16 @@ public class RecepcionCitaController {
     public String reagendarForm(@PathVariable Integer id, @AuthenticationPrincipal VetlinkUserPrincipal principal, Model model) {
         Veterinaria veterinaria = miVeterinaria(principal);
         cargarShell(model, principal);
-        model.addAttribute("cita", citaRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("Cita no encontrada")));
-        model.addAttribute("cupos", citaService.cuposParaReagendar(id, veterinaria.getIdVeterinaria()));
+        var cita = citaRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("Cita no encontrada"));
+        if (!cita.getVeterinaria().getIdVeterinaria().equals(veterinaria.getIdVeterinaria())) {
+            throw new org.springframework.security.access.AccessDeniedException("Esta cita no pertenece a tu veterinaria");
+        }
+        model.addAttribute("cita", cita);
+        var cupos = citaService.cuposParaReagendar(id, veterinaria.getIdVeterinaria());
+        model.addAttribute("cupos", cupos);
+        // Agrupados por día: primero se elige la fecha y luego la hora disponible.
+        model.addAttribute("cuposPorDia", cupos.stream().collect(java.util.stream.Collectors.groupingBy(
+                com.vetlink.cita.model.Cita::getFecha, java.util.TreeMap::new, java.util.stream.Collectors.toList())));
         return "citas/reagendar";
     }
 
@@ -164,6 +213,7 @@ public class RecepcionCitaController {
             redirectAttributes.addFlashAttribute("errorGeneral", e.getMessage());
             return "redirect:/citas/recepcion/" + id + "/reagendar";
         }
+        redirectAttributes.addFlashAttribute("mensajeOk", "Cita reprogramada. Se notificó al dueño para que confirme, elija otro horario o cancele.");
         return "redirect:/reportes/citas?reagendada";
     }
 

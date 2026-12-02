@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi disponibilidad | VetLink</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" href="/resource/marca/favicon.png">
+</head>
+<body class="dashboard-body">
+<aside th:replace="~{layout/dashboard-shell :: sidebar('Veterinario', ${navItems}, ${seccionActiva})}"></aside>
+<main class="main-content">
+    <header th:replace="~{layout/dashboard-shell :: topbar(${usuario}, 'Buscar...')}"></header>
+    <section class="container">
+        <div class="vl-section vl-section-active">
+            <div class="vl-section-head">
+                <div><h1><i class="fas fa-user-clock vl-ico" aria-hidden="true"></i>Mi disponibilidad</h1>
+                    <p th:text="'Tu horario, novedades y servicios en ' + ${veterinaria.nombre} + '. Todo cambio queda pendiente de aprobación de recepción.'"></p></div>
+            </div>
+            <div th:replace="~{layout/dashboard-shell :: mensajes}"></div>
+
+            <div class="vl-grid-3" style="margin-bottom:18px">
+                <div class="vl-panel">
+                    <h3><i class="fas fa-clock" aria-hidden="true"></i> Horario aprobado</h3>
+                    <ul class="vl-horario-lista" th:unless="${#lists.isEmpty(horario)}">
+                        <li th:each="h : ${horario}"><strong th:text="${h.nombreDia}"></strong>
+                            <span th:text="${@fmt.hora(h.horaInicio)} + ' – ' + ${@fmt.hora(h.horaFin)}"></span></li>
+                    </ul>
+                    <p class="vl-muted" th:if="${#lists.isEmpty(horario)}">Aún no tienes un horario aprobado: no se generan cupos para ti.</p>
+                </div>
+                <div class="vl-panel">
+                    <h3><i class="fas fa-briefcase-medical" aria-hidden="true"></i> Servicios autorizados</h3>
+                    <span class="vl-chip" th:each="s : ${servicios}" th:text="${s.servicio.nombreServicio}"></span>
+                    <p class="vl-muted" th:if="${#lists.isEmpty(servicios)}">Sin servicios autorizados.</p>
+                </div>
+                <div class="vl-panel">
+                    <h3><i class="fas fa-calendar-xmark" aria-hidden="true"></i> Próximas novedades</h3>
+                    <ul class="vl-trace" th:unless="${#lists.isEmpty(ausencias)}">
+                        <li th:each="a : ${ausencias}"><strong th:text="${a.tipo.etiqueta}"></strong>
+                            <div class="when" th:text="${@fmt.fechaHora(a.inicio)} + ' – ' + ${@fmt.fechaHora(a.fin)}"></div>
+                            <span class="vl-badge" th:classappend="${a.estado.name() == 'APROBADO'} ? 'vl-badge-ok' : (${a.estado.name() == 'PENDIENTE'} ? 'vl-badge-warn' : 'vl-badge-muted')" th:text="${a.estado.etiqueta}"></span></li>
+                    </ul>
+                    <p class="vl-muted" th:if="${#lists.isEmpty(ausencias)}">Sin novedades registradas.</p>
+                </div>
+            </div>
+
+            <!-- VET-01: selector semanal de horario laboral -->
+            <form class="vl-panel" th:action="@{/disponibilidad/horario}" method="post" id="form-horario" style="margin-bottom:18px"
+                  data-confirm="Tu nuevo horario reemplazará al actual cuando recepción lo apruebe. Las citas ya reservadas no se eliminan: si alguna queda fuera, la clínica gestionará su reprogramación."
+                  data-confirm-title="¿Enviar solicitud de horario?" data-confirm-ok="Enviar">
+                <div class="vl-panel-head">
+                    <h3><i class="fas fa-calendar-week" aria-hidden="true"></i> Solicitar horario laboral</h3>
+                    <div class="vl-row">
+                        <button type="button" class="vl-btn vl-btn-ghost vl-btn-sm" id="copiar-habiles"
+                                title="Copia las franjas del lunes de martes a viernes"><i class="fas fa-copy" aria-hidden="true"></i> Copiar lunes a días hábiles</button>
+                    </div>
+                </div>
+                <p class="vl-small vl-muted" style="margin-top:-4px">Activa los días que trabajas y define sus franjas. Para un descanso fijo (p. ej. almuerzo) agrega dos franjas el mismo día.</p>
+
+                <div class="vl-semana" id="semana">
+                    <div class="vl-dia-card" th:each="d : ${#numbers.sequence(1, 7)}" th:with="franjas=${horarioPorDia.get(d)}"
+                         th:classappend="${!#lists.isEmpty(franjas)} ? 'activo'" th:attr="data-dia=${d}">
+                        <div class="vl-dia-head">
+                            <label class="vl-dia-toggle">
+                                <input type="checkbox" class="dia-activo" th:checked="${!#lists.isEmpty(franjas)}"
+                                       th:attr="aria-controls='franjas-' + ${d}">
+                                <span th:text="${nombresDia.get(d)}">Día</span>
+                            </label>
+                            <span class="vl-dia-resumen" aria-live="polite">No laborable</span>
+                        </div>
+                        <div class="vl-franjas" th:id="'franjas-' + ${d}">
+                            <div class="vl-franja" th:each="h, i : ${franjas}">
+                                <input type="hidden" name="dia" th:value="${d}">
+                                <div class="vl-field"><label th:for="'ini-' + ${d} + '-' + ${i.index}">Desde</label>
+                                    <input type="time" name="inicio" required step="900" th:id="'ini-' + ${d} + '-' + ${i.index}" th:value="${h.horaInicio}"></div>
+                                <span class="vl-franja-sep" aria-hidden="true">a</span>
+                                <div class="vl-field"><label th:for="'fin-' + ${d} + '-' + ${i.index}">Hasta</label>
+                                    <input type="time" name="fin" required step="900" th:id="'fin-' + ${d} + '-' + ${i.index}" th:value="${h.horaFin}"></div>
+                                <button type="button" class="vl-btn-icon danger quitar" th:attr="aria-label='Quitar franja de ' + ${nombresDia.get(d)}"><i class="fas fa-trash" aria-hidden="true"></i></button>
+                            </div>
+                        </div>
+                        <div class="vl-dia-acciones">
+                            <button type="button" class="vl-btn vl-btn-ghost vl-btn-sm agregar" th:attr="aria-label='Agregar franja al ' + ${nombresDia.get(d)}">
+                                <i class="fas fa-plus" aria-hidden="true"></i> Agregar franja</button>
+                        </div>
+                        <p class="vl-dia-error" role="alert" hidden></p>
+                    </div>
+                </div>
+                <p class="vl-dia-error" id="error-semana" role="alert" hidden></p>
+
+                <div class="vl-field" style="margin-top:14px"><label for="descH">Comentario para recepción</label>
+                    <input id="descH" name="descripcion" maxlength="500" placeholder="Ej.: a partir de diciembre"></div>
+                <div class="vl-form-actions">
+                    <button type="submit" class="vl-btn vl-btn-primary"><i class="fas fa-paper-plane" aria-hidden="true"></i> Enviar solicitud</button>
+                </div>
+            </form>
+
+            <div class="vl-grid-2">
+                <!-- VET-02: campos de fecha con espacio suficiente -->
+                <form class="vl-panel" th:action="@{/disponibilidad/ausencia}" method="post"
+                      data-confirm="La novedad se enviará a recepción. Cuando la aprueben, se retirarán tus cupos libres en ese periodo." data-confirm-title="¿Enviar novedad?" data-confirm-ok="Enviar">
+                    <h3><i class="fas fa-calendar-xmark" aria-hidden="true"></i> Registrar una novedad</h3>
+                    <p class="vl-small vl-muted" style="margin-top:-6px">Descanso, permiso, incapacidad, vacaciones o ausencia.</p>
+                    <div class="vl-form-grid vl-form-grid-auto">
+                        <div class="vl-field"><label for="tipo">Tipo *</label>
+                            <select id="tipo" name="tipo" required><option value="">Selecciona</option>
+                                <option th:each="t : ${tiposAusencia}" th:value="${t}" th:text="${t.etiqueta}"></option></select></div>
+                        <div class="vl-field"><label for="motivo">Motivo</label><input id="motivo" name="motivo" maxlength="500" placeholder="Opcional"></div>
+                        <div class="vl-field"><label for="inicioA">Desde *</label>
+                            <input type="datetime-local" id="inicioA" name="inicio" required data-no-pasado></div>
+                        <div class="vl-field"><label for="finA">Hasta *</label>
+                            <input type="datetime-local" id="finA" name="fin" required data-no-pasado data-posterior-a="inicioA"
+                                   data-msg-posterior="La fecha final debe ser posterior a la inicial" aria-describedby="ayuda-finA">
+                            <small class="vl-hint" id="ayuda-finA" hidden>Para un día de ausencia se completa con la misma fecha de «Desde»; puedes cambiarla.</small></div>
+                    </div>
+                    <div class="vl-form-actions">
+                        <button type="submit" class="vl-btn vl-btn-primary"><i class="fas fa-paper-plane" aria-hidden="true"></i> Enviar novedad</button>
+                    </div>
+                </form>
+
+                <form class="vl-panel" th:action="@{/disponibilidad/servicios}" method="post"
+                      data-confirm="Recepción revisará los servicios que propones. Los servicios no se autorizan hasta su aprobación." data-confirm-title="¿Solicitar estos servicios?" data-confirm-ok="Enviar">
+                    <h3><i class="fas fa-briefcase-medical" aria-hidden="true"></i> Servicios que puedo atender</h3>
+                    <fieldset style="border:none;padding:0;margin:0">
+                        <legend class="vl-small vl-muted">Marca todos los servicios que quieres atender (reemplaza la lista actual al aprobarse).</legend>
+                        <label th:each="s : ${serviciosClinica}" class="vl-row vl-small" style="gap:8px;margin:6px 0">
+                            <input type="checkbox" name="servicios" th:value="${s.idServicio}" th:checked="${idsServiciosAprobados.contains(s.idServicio)}">
+                            <span th:text="${s.nombreServicio}"></span>
+                        </label>
+                    </fieldset>
+                    <div class="vl-field" style="margin-top:8px"><label for="descS">Comentario</label><input id="descS" name="descripcion" maxlength="500"></div>
+                    <div class="vl-form-actions">
+                        <button type="submit" class="vl-btn vl-btn-primary"><i class="fas fa-paper-plane" aria-hidden="true"></i> Enviar solicitud</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="vl-panel" style="margin-top:18px">
+                <h3><i class="fas fa-list" aria-hidden="true"></i> Mis solicitudes</h3>
+                <div class="vl-table-wrap" th:unless="${#lists.isEmpty(solicitudes)}">
+                    <table class="vl-table">
+                        <thead><tr><th>Fecha</th><th>Tipo</th><th>Detalle</th><th>Estado</th><th>Respuesta</th></tr></thead>
+                        <tbody>
+                        <tr th:each="s : ${solicitudes}">
+                            <td th:text="${@fmt.fechaHora(s.creadaEn)}"></td>
+                            <td th:text="${s.tipo.etiqueta}"></td>
+                            <td th:text="${s.descripcion} ?: '—'"></td>
+                            <td><span class="vl-badge" th:classappend="${s.estado.name() == 'APROBADO'} ? 'vl-badge-ok' : (${s.estado.name() == 'PENDIENTE'} ? 'vl-badge-warn' : 'vl-badge-danger')" th:text="${s.estado.etiqueta}"></span></td>
+                            <td th:text="${s.observacionRevision} ?: ''"></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="vl-muted" th:if="${#lists.isEmpty(solicitudes)}">No has enviado solicitudes.</p>
+            </div>
+        </div>
+    </section>
+</main>
+<template id="tpl-franja">
+    <div class="vl-franja">
+        <input type="hidden" name="dia" value="">
+        <div class="vl-field"><label>Desde</label><input type="time" name="inicio" required step="900" value="08:00"></div>
+        <span class="vl-franja-sep" aria-hidden="true">a</span>
+        <div class="vl-field"><label>Hasta</label><input type="time" name="fin" required step="900" value="12:00"></div>
+        <button type="button" class="vl-btn-icon danger quitar" aria-label="Quitar franja"><i class="fas fa-trash" aria-hidden="true"></i></button>
+    </div>
+</template>
+<script>
+    (function () {
+        'use strict';
+        var form = document.getElementById('form-horario');
+        var tpl = document.getElementById('tpl-franja');
+        var dias = Array.prototype.slice.call(document.querySelectorAll('.vl-dia-card'));
+        var contador = 0;
+
+        function aHora(s) { var p = (s || '').split(':'); return p.length < 2 ? null : (+p[0]) * 60 + (+p[1]); }
+        function texto(min) {
+            var h = Math.floor(min / 60), m = min % 60, h12 = h % 12 || 12;
+            return h12 + ':' + String(m).padStart(2, '0') + (h < 12 ? ' a. m.' : ' p. m.');
+        }
+
+        function nuevaFranja(card, inicio, fin) {
+            var nodo = tpl.content.firstElementChild.cloneNode(true);
+            var d = card.dataset.dia, n = ++contador;
+            nodo.querySelector('[name=dia]').value = d;
+            var ini = nodo.querySelector('[name=inicio]'), fi = nodo.querySelector('[name=fin]');
+            ini.id = 'ini-n' + n; fi.id = 'fin-n' + n;
+            nodo.querySelectorAll('label')[0].htmlFor = ini.id;
+            nodo.querySelectorAll('label')[1].htmlFor = fi.id;
+            if (inicio) ini.value = inicio;
+            if (fin) fi.value = fin;
+            card.querySelector('.vl-franjas').appendChild(nodo);
+            return nodo;
+        }
+
+        /* Valida un día: inicio < fin y franjas sin cruces. Devuelve el mensaje de error o ''. */
+        function validarDia(card) {
+            var activo = card.querySelector('.dia-activo').checked;
+            var filas = Array.prototype.slice.call(card.querySelectorAll('.vl-franja'));
+            var error = '', tramos = [];
+            filas.forEach(function (f) { f.classList.remove('invalida'); });
+            if (activo) {
+                if (!filas.length) error = 'Agrega al menos una franja o desactiva el día.';
+                filas.forEach(function (f) {
+                    var a = aHora(f.querySelector('[name=inicio]').value), b = aHora(f.querySelector('[name=fin]').value);
+                    if (a === null || b === null) { f.classList.add('invalida'); error = error || 'Completa la hora de inicio y de fin.'; return; }
+                    if (a >= b) { f.classList.add('invalida'); error = error || 'La hora de inicio debe ser anterior a la de fin.'; return; }
+                    tramos.push({ a: a, b: b, f: f });
+                });
+                tramos.sort(function (x, y) { return x.a - y.a; });
+                for (var i = 1; i < tramos.length; i++) {
+                    if (tramos[i].a < tramos[i - 1].b) {
+                        tramos[i].f.classList.add('invalida'); tramos[i - 1].f.classList.add('invalida');
+                        error = error || 'Hay franjas que se cruzan este día.';
+                    }
+                }
+            }
+            var p = card.querySelector('.vl-dia-error');
+            p.textContent = error; p.hidden = !error;
+            var resumen = card.querySelector('.vl-dia-resumen');
+            resumen.textContent = !activo ? 'No laborable'
+                : (tramos.length ? tramos.map(function (t) { return texto(t.a) + ' – ' + texto(t.b); }).join(' · ') : 'Sin franjas');
+            return error;
+        }
+
+        function pintar(card) {
+            var activo = card.querySelector('.dia-activo').checked;
+            card.classList.toggle('activo', activo);
+            card.querySelector('.vl-franjas').hidden = !activo;
+            card.querySelector('.vl-dia-acciones').hidden = !activo;
+            // Los días inactivos no se envían (inputs deshabilitados).
+            card.querySelectorAll('.vl-franja input').forEach(function (i) { i.disabled = !activo; });
+            if (activo && !card.querySelector('.vl-franja')) nuevaFranja(card, '08:00', '12:00');
+            validarDia(card);
+        }
+
+        dias.forEach(function (card) {
+            card.querySelector('.dia-activo').addEventListener('change', function () { pintar(card); });
+            card.querySelector('.agregar').addEventListener('click', function () {
+                var filas = card.querySelectorAll('.vl-franja');
+                var ultima = filas.length ? filas[filas.length - 1].querySelector('[name=fin]').value : '';
+                var desde = ultima && aHora(ultima) <= 21 * 60 ? ultima : '14:00';
+                var hasta = texto2(Math.min(aHora(desde) + 240, 23 * 60 + 45));
+                var nodo = nuevaFranja(card, desde, hasta);
+                nodo.querySelector('[name=inicio]').focus();
+                validarDia(card);
+            });
+            card.addEventListener('click', function (e) {
+                var b = e.target.closest('.quitar');
+                if (!b) return;
+                b.closest('.vl-franja').remove();
+                if (!card.querySelector('.vl-franja')) card.querySelector('.dia-activo').checked = false;
+                pintar(card);
+            });
+            card.addEventListener('input', function () { validarDia(card); });
+            pintar(card);
+        });
+
+        function texto2(min) { return String(Math.floor(min / 60)).padStart(2, '0') + ':' + String(min % 60).padStart(2, '0'); }
+
+        document.getElementById('copiar-habiles').addEventListener('click', function () {
+            var lunes = dias[0];
+            if (!lunes.querySelector('.dia-activo').checked) {
+                var e = document.getElementById('error-semana');
+                e.textContent = 'Activa y configura primero el lunes.'; e.hidden = false; return;
+            }
+            var franjas = Array.prototype.map.call(lunes.querySelectorAll('.vl-franja'), function (f) {
+                return [f.querySelector('[name=inicio]').value, f.querySelector('[name=fin]').value];
+            });
+            dias.slice(1, 5).forEach(function (card) {
+                card.querySelectorAll('.vl-franja').forEach(function (f) { f.remove(); });
+                card.querySelector('.dia-activo').checked = true;
+                franjas.forEach(function (fr) { nuevaFranja(card, fr[0], fr[1]); });
+                pintar(card);
+            });
+            document.getElementById('error-semana').hidden = true;
+        });
+
+        // Se valida antes que vl-confirm (fase de captura) para no pedir confirmación de un horario inválido.
+        form.addEventListener('submit', function (e) {
+            var errores = dias.map(validarDia).filter(Boolean);
+            var ninguno = !dias.some(function (c) { return c.querySelector('.dia-activo').checked; });
+            var general = document.getElementById('error-semana');
+            general.hidden = !ninguno;
+            general.textContent = ninguno ? 'Activa al menos un día con su horario.' : '';
+            if (errores.length || ninguno) {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                var primero = form.querySelector('.vl-franja.invalida input, .vl-dia-error:not([hidden])');
+                if (primero && primero.focus) primero.focus();
+                (form.querySelector('.vl-dia-error:not([hidden])') || general).scrollIntoView({ block: 'center', behavior: 'smooth' });
+            }
+        }, true);
+    })();
+</script>
+<script>
+    /* Registrar novedad · «Día de ausencia»: «Hasta» se autocompleta con la misma fecha de «Desde»
+       (hasta las 11:59 p. m. de ese día) mientras el usuario no la cambie a mano. Si la cambia,
+       se respeta su valor; la validación impide que quede antes de «Desde» (también en el servidor). */
+    (function () {
+        'use strict';
+        var tipo = document.getElementById('tipo');
+        var desde = document.getElementById('inicioA');
+        var hasta = document.getElementById('finA');
+        var ayuda = document.getElementById('ayuda-finA');
+        if (!tipo || !desde || !hasta) return;
+        var editadoAMano = false;
+        var ultimoAuto = '';
+
+        function esDiaAusencia() { return tipo.value === 'AUSENCIA'; }
+
+        function autocompletar() {
+            if (ayuda) ayuda.hidden = !esDiaAusencia();
+            if (!esDiaAusencia() || !desde.value) return;
+            if (editadoAMano && hasta.value && hasta.value !== ultimoAuto) return;
+            var fecha = desde.value.slice(0, 10);
+            ultimoAuto = fecha + 'T23:59';
+            hasta.value = ultimoAuto;
+            editadoAMano = false;
+            hasta.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+
+        hasta.addEventListener('input', function () { editadoAMano = hasta.value !== ultimoAuto; });
+        hasta.addEventListener('change', function (e) { if (e.isTrusted) editadoAMano = hasta.value !== ultimoAuto; });
+        desde.addEventListener('change', autocompletar);
+        tipo.addEventListener('change', function () {
+            // Al pasar a «Día de ausencia» se propone la fecha si «Hasta» está vacío o no fue editado.
+            if (esDiaAusencia() && (!hasta.value || !editadoAMano)) { editadoAMano = false; }
+            autocompletar();
+        });
+        hasta.form.addEventListener('submit', function (e) {
+            if (desde.value && hasta.value && hasta.value <= desde.value) {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                hasta.setCustomValidity('La fecha final debe ser posterior a la inicial');
+                hasta.reportValidity();
+                setTimeout(function () { hasta.setCustomValidity(''); }, 0);
+            }
+        }, true);
+    })();
+</script>
+<div th:replace="~{layout/dashboard-shell :: scripts}"></div>
+</body>
+</html>

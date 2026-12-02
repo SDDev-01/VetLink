@@ -9,6 +9,8 @@
     <link rel="stylesheet" th:href="@{/css/color_global.css}">
     <link rel="stylesheet" th:href="@{/css/registro_style.css}">
     <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" href="/resource/marca/favicon.png">
 </head>
 <body class="reg-body" th:object="${form}">
     <nav th:replace="~{layout/navbar :: navbar}"></nav>
@@ -29,8 +31,8 @@
             </div>
 
             <p class="form-message alert-error" th:if="${errorGeneral}" th:text="${errorGeneral}"></p>
-            <p class="form-message alert-error" th:if="${#fields.hasErrors('*')}">
-                Revisa los datos marcados: hay campos invalidos en el formulario.
+            <p id="reg-resumen-errores" class="form-message alert-error" th:if="${#fields.hasErrors('*')}">
+                Revisa los datos marcados: hay campos inválidos en el formulario.
             </p>
 
             <form id="regForm" th:action="@{/registro}" method="post">
@@ -39,12 +41,12 @@
                     <div class="role-selection">
                         <div class="role-card" onclick="seleccionarRol('DUEÑO')">
                             <div class="role-icon"><i class="fas fa-paw"></i></div>
-                            <h3>Soy Dueño</h3>
+                            <h3>Soy dueño</h3>
                             <p>Para gestionar mis mascotas y citas.</p>
                         </div>
                         <div class="role-card" onclick="seleccionarRol('VETERINARIA')">
                             <div class="role-icon"><i class="fas fa-building"></i></div>
-                            <h3>Soy Veterinaria</h3>
+                            <h3>Soy veterinaria</h3>
                             <p>Registro de la clínica y su recepcionista administradora.</p>
                         </div>
                     </div>
@@ -54,13 +56,13 @@
                     <input type="hidden" id="user-role" th:field="*{rol}">
                     <div class="form-grid">
                         <div class="input-box">
-                            <label>Tipo Documento</label>
+                            <label>Tipo de documento</label>
                             <select id="reg-tipo-doc" th:field="*{idTipoDocumento}">
                                 <option th:each="t : ${tiposDocumento}" th:value="${t.idTipoDocumento}" th:text="${t.nombreTipo}"></option>
                             </select>
                         </div>
                         <div class="input-box">
-                            <label>Número de Documento</label>
+                            <label>Número de documento</label>
                             <input type="text" id="reg-num-doc" th:field="*{numeroDocumento}" placeholder="Ej: 10203040">
                             <small class="error-text" th:if="${#fields.hasErrors('numeroDocumento')}" th:errors="*{numeroDocumento}"></small>
                         </div>
@@ -75,34 +77,46 @@
                             <small class="error-text" th:if="${#fields.hasErrors('apellido')}" th:errors="*{apellido}"></small>
                         </div>
                         <div class="input-box full-width">
-                            <label>Correo Electrónico Personal</label>
+                            <label>Correo electrónico personal</label>
                             <input type="email" id="reg-correo" th:field="*{correo}" placeholder="ejemplo@correo.com">
                             <small class="error-text" th:if="${#fields.hasErrors('correo')}" th:errors="*{correo}"></small>
                         </div>
                         <div class="input-box">
-                            <label>Teléfono de Contacto</label>
+                            <label>Teléfono de contacto</label>
                             <input type="text" id="reg-tel" th:field="*{telefono}" placeholder="3001234567">
                             <small class="error-text" th:if="${#fields.hasErrors('telefono')}" th:errors="*{telefono}"></small>
                         </div>
                         <div class="input-box">
                             <label>Contraseña</label>
-                            <input type="password" id="reg-pass" th:field="*{password}" placeholder="Mínimo 6 caracteres">
+                            <div class="pass-wrap">
+                                <input type="password" id="reg-pass" th:field="*{password}" placeholder="Mínimo 6 caracteres" autocomplete="new-password" aria-describedby="reqs-pass">
+                                <button type="button" class="pass-toggle" data-toggle-pass="reg-pass" aria-label="Mostrar contraseña" aria-pressed="false"><i class="fas fa-eye" aria-hidden="true"></i></button>
+                            </div>
+                            <!-- Requisitos para las cuentas de veterinaria: se marcan mientras se escribe -->
+                            <ul class="pass-reqs hidden" id="reqs-pass" aria-live="polite">
+                                <li data-req="largo"><i class="fas fa-circle" aria-hidden="true"></i> Mínimo 8 caracteres</li>
+                                <li data-req="mayuscula"><i class="fas fa-circle" aria-hidden="true"></i> Al menos una letra mayúscula</li>
+                                <li data-req="simbolo"><i class="fas fa-circle" aria-hidden="true"></i> Al menos un símbolo (por ejemplo ! @ # $ %)</li>
+                            </ul>
                             <small class="error-text" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></small>
                         </div>
                         <div class="input-box">
                             <label>Confirmar contraseña</label>
-                            <input type="password" id="reg-confirmar-pass" th:field="*{confirmarPassword}" placeholder="Repite tu contraseña">
+                            <div class="pass-wrap">
+                                <input type="password" id="reg-confirmar-pass" th:field="*{confirmarPassword}" placeholder="Repite tu contraseña" autocomplete="new-password">
+                                <button type="button" class="pass-toggle" data-toggle-pass="reg-confirmar-pass" aria-label="Mostrar contraseña" aria-pressed="false"><i class="fas fa-eye" aria-hidden="true"></i></button>
+                            </div>
                             <small class="error-text" th:if="${#fields.hasErrors('confirmarPassword')}" th:errors="*{confirmarPassword}"></small>
                         </div>
                         <div class="input-box" id="box-direccion">
-                            <label>Dirección de Residencia</label>
+                            <label>Dirección de residencia</label>
                             <input type="text" id="reg-direccion" th:field="*{direccion}" placeholder="Ej: Calle 10 # 25-30">
                             <small class="error-text" th:if="${#fields.hasErrors('direccion')}" th:errors="*{direccion}"></small>
                         </div>
                     </div>
                     <div class="nav-buttons">
                         <button type="button" class="btn-prev" onclick="prevStep(1)">Atrás</button>
-                        <button type="button" class="btn-next" onclick="validateStep2()">Siguiente Paso <i class="fas fa-chevron-right"></i></button>
+                        <button type="button" class="btn-next" onclick="validateStep2()">Siguiente paso <i class="fas fa-chevron-right"></i></button>
                     </div>
                 </div>
 
@@ -111,31 +125,31 @@
                     <div id="section-vet" class="hidden">
                         <div class="form-grid">
                             <div class="input-box">
-                                <label>NIT de la Empresa</label>
+                                <label>NIT de la empresa</label>
                                 <input type="text" id="vet-nit" th:field="*{nuevaVeterinaria.nit}" placeholder="900123456">
                                 <small class="error-text" th:if="${#fields.hasErrors('nuevaVeterinaria.nit')}" th:errors="*{nuevaVeterinaria.nit}"></small>
                             </div>
                             <div class="input-box">
-                                <label>Nombre Comercial</label>
+                                <label>Nombre comercial</label>
                                 <input type="text" id="vet-nombre" th:field="*{nuevaVeterinaria.nombre}" placeholder="Nombre de la clínica">
                                 <small class="error-text" th:if="${#fields.hasErrors('nuevaVeterinaria.nombre')}" th:errors="*{nuevaVeterinaria.nombre}"></small>
                             </div>
                             <div class="input-box">
-                                <label>Teléfono Corporativo</label>
+                                <label>Teléfono corporativo</label>
                                 <input type="text" id="vet-tel" th:field="*{nuevaVeterinaria.telefono}" placeholder="Teléfono fijo o celular">
                                 <small class="error-text" th:if="${#fields.hasErrors('nuevaVeterinaria.telefono')}" th:errors="*{nuevaVeterinaria.telefono}"></small>
                             </div>
                             <div class="input-box">
-                                <label>Correo de la Empresa</label>
+                                <label>Correo de la empresa</label>
                                 <input type="email" id="vet-correo" th:field="*{nuevaVeterinaria.correo}" placeholder="correo@veterinaria.com">
                                 <small class="error-text" th:if="${#fields.hasErrors('nuevaVeterinaria.correo')}" th:errors="*{nuevaVeterinaria.correo}"></small>
                             </div>
                             <div class="input-box full-width">
-                                <label>Página Web (Opcional)</label>
+                                <label>Página web (opcional)</label>
                                 <input type="url" id="vet-web" th:field="*{nuevaVeterinaria.paginaWeb}" placeholder="https://www.tuweb.com">
                             </div>
                             <div class="input-box full-width">
-                                <label>Descripción de la Veterinaria</label>
+                                <label>Descripción de la veterinaria</label>
                                 <textarea id="vet-desc" th:field="*{nuevaVeterinaria.descripcion}" rows="3" placeholder="Describe brevemente tus servicios..."></textarea>
                             </div>
                         </div>
@@ -144,7 +158,7 @@
                     <div id="section-pet" class="hidden">
                         <div class="form-grid">
                             <div class="input-box">
-                                <label>Nombre de la Mascota</label>
+                                <label>Nombre de la mascota</label>
                                 <input type="text" id="pet-nombre" th:field="*{mascotaNombre}" placeholder="Ej: Toby">
                             </div>
                             <div class="input-box">
@@ -168,11 +182,11 @@
                                 </select>
                             </div>
                             <div class="input-box">
-                                <label>Fecha de Nacimiento</label>
+                                <label>Fecha de nacimiento</label>
                                 <input type="date" id="pet-fecha" th:field="*{mascotaFechaNacimiento}">
                             </div>
                             <div class="input-box">
-                                <label>Peso Actual (Kg)</label>
+                                <label>Peso actual (kg)</label>
                                 <input type="number" id="pet-peso" th:field="*{mascotaPeso}" step="0.1" placeholder="0.0">
                             </div>
                         </div>
@@ -187,25 +201,36 @@
                 <!-- STEP 4 SOLO VETERINARIA -->
                 <div id="step-4" class="reg-content hidden animate-in">
                     <div id="section-services">
-                        <h3 style="margin-bottom:20px;">Servicios y Horarios</h3>
+                        <h3 style="margin-bottom:20px;">Servicios y horarios</h3>
 
                         <div class="input-box full-width">
                             <label>Servicios que ofrece</label>
-                            <div id="services-container">
-                                <div class="service-item" th:each="s, sStat : *{nuevaVeterinaria.servicios}">
-                                    <select th:field="*{nuevaVeterinaria.servicios[__${sStat.index}__].idServicio}" class="service-nombre">
-                                        <option value="">Selecciona</option>
-                                        <option th:each="cat : ${servicios}" th:value="${cat.idServicio}" th:text="${cat.nombreServicio}"></option>
-                                    </select>
-                                    <input type="number" th:field="*{nuevaVeterinaria.servicios[__${sStat.index}__].precio}" class="service-precio" placeholder="Precio" min="0">
-                                    <button type="button" class="btn-remove" onclick="quitarServicio(this)">
-                                        <i class="fas fa-trash"></i>
-                                    </button>
+                            <!-- Selector de servicios: opciones del catálogo de la base de datos, con buscador.
+                                 Los ya elegidos no se vuelven a mostrar; «Otros» permite escribir un servicio nuevo. -->
+                            <div class="svc-combo" id="svc-combo">
+                                <input type="text" id="svc-buscar" class="svc-input" placeholder="Busca y elige un servicio…" autocomplete="off"
+                                       role="combobox" aria-expanded="false" aria-controls="svc-lista" aria-autocomplete="list">
+                                <i class="fas fa-magnifying-glass svc-ico" aria-hidden="true"></i>
+                                <ul class="svc-lista" id="svc-lista" role="listbox" hidden></ul>
+                            </div>
+                            <div class="svc-otro hidden" id="svc-otro">
+                                <input type="text" id="svc-otro-nombre" maxlength="45" placeholder="Nombre del servicio (ej.: Acupuntura)">
+                                <button type="button" class="btn-add" id="svc-otro-agregar"><i class="fas fa-plus"></i> Agregar</button>
+                            </div>
+                            <small class="error-text" id="err-svc-otro"></small>
+                            <div id="services-container" class="svc-elegidos" aria-live="polite">
+                                <!-- Al volver con errores del servidor se conservan los servicios elegidos -->
+                                <div class="service-item svc-fila" th:each="s, sStat : *{nuevaVeterinaria.servicios}"
+                                     th:if="${s != null and (s.idServicio != null or (s.nombrePersonalizado != null and !#strings.isEmpty(s.nombrePersonalizado)))}"
+                                     th:attr="data-id=${s.idServicio},data-nombre=${s.nombrePersonalizado}">
+                                    <input type="hidden" class="svc-id" th:name="'nuevaVeterinaria.servicios[' + ${sStat.index} + '].idServicio'" th:value="${s.idServicio}">
+                                    <input type="hidden" class="svc-nombre" th:name="'nuevaVeterinaria.servicios[' + ${sStat.index} + '].nombrePersonalizado'" th:value="${s.nombrePersonalizado}">
+                                    <span class="nombre"></span>
+                                    <input type="number" class="service-precio" th:name="'nuevaVeterinaria.servicios[' + ${sStat.index} + '].precio'" th:value="${s.precio}" placeholder="Precio (COP)" min="0" step="100" aria-label="Precio">
+                                    <button type="button" class="btn-remove" aria-label="Quitar servicio"><i class="fas fa-trash"></i></button>
                                 </div>
                             </div>
-                            <button type="button" class="btn-add" onclick="addService()">
-                                <i class="fas fa-plus"></i> Agregar servicio
-                            </button>
+                            <p class="svc-vacio" id="svc-vacio">Aún no has elegido servicios.</p>
                             <small class="error-text" id="err-services"></small>
                             <small class="error-text" id="err-horarios"></small>
                         </div>
@@ -213,7 +238,7 @@
                         <div class="input-box full-width">
                             <label>Horario por día</label>
                             <div class="schedule-container">
-                                <h4 class="section-title"><i class="fas fa-clock"></i> Horarios de Atención</h4>
+                                <h4 class="section-title"><i class="fas fa-clock"></i> Horarios de atención</h4>
                                 <div class="days-grid" id="days-grid">
                                     <div class="day-card" th:each="dia, dStat : ${diasSemana}" th:attr="data-dia=${dia.diaSemana}">
                                         <div class="day-header">
@@ -242,14 +267,14 @@
 
                     <div class="nav-buttons">
                         <button type="button" class="btn-prev" onclick="prevStep(3)">Atrás</button>
-                        <button type="button" class="btn-next" onclick="validateStep4()">Siguiente Paso <i class="fas fa-chevron-right"></i></button>
+                        <button type="button" class="btn-next" onclick="validateStep4()">Siguiente paso <i class="fas fa-chevron-right"></i></button>
                     </div>
                 </div>
 
                 <!-- STEP 5 UBICACIÓN -->
                 <div id="step-5" class="reg-content hidden animate-in">
 
-                    <h3 style="margin-bottom:20px;">Ubicación de la Veterinaria</h3>
+                    <h3 style="margin-bottom:20px;">Ubicación de la veterinaria</h3>
 
                     <div class="form-grid">
                         <div class="input-box full-width">
@@ -279,7 +304,7 @@
                     </div>
 
                     <div class="nav-buttons-vertical">
-                        <button type="button" class="btn-submit" onclick="validateStep5()">Finalizar Registro</button>
+                        <button type="button" class="btn-submit" onclick="validateStep5()">Finalizar registro</button>
                         <button type="button" class="btn-prev-text" onclick="prevStep(4)">Regresar</button>
                     </div>
                 </div>
@@ -292,6 +317,7 @@
         /*<![CDATA[*/
         var VL_FORM_TIENE_ERRORES = /*[[${#fields.hasErrors('*')}]]*/ false;
         var VL_ROL_ENVIADO = /*[[*{rol}]]*/ '';
+        var VL_CATALOGO_SERVICIOS = /*[[${catalogoServicios}]]*/ [];
         /*]]>*/
     </script>
     <script th:src="@{/js/registro.js}"></script>

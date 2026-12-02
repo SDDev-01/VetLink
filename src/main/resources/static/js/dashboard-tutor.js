@@ -10,7 +10,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const marks = {};
     citas.forEach(c => {
         if (!marks[c.fecha]) marks[c.fecha] = [];
-        marks[c.fecha].push({ cls: c.estado === 'AGENDADA' ? '' : 'warn' });
+        marks[c.fecha].push({ cls: c.estado === 'CONFIRMADA' || c.estado === 'ATENDIDA' ? '' : (c.estado === 'CANCELADA' || c.estado === 'RECHAZADA' ? 'danger' : 'warn') });
     });
 
     function pintarAgenda(fechaStr) {
@@ -21,19 +21,22 @@ document.addEventListener('DOMContentLoaded', function () {
         const titulo = fechaObj.toLocaleDateString('es-CO', { day: 'numeric', month: 'short' });
 
         if (!delDia.length) {
-            el.innerHTML = `<p style="color:#94a3b8; font-size:0.82rem;">Sin citas el ${titulo}.</p>`;
+            el.innerHTML = `<p style="color:#94a3b8; font-size:var(--fs-texto);">Sin citas el ${titulo}.</p>`;
             return;
         }
 
-        el.innerHTML = delDia.map(c => `
-            <div class="vl-agenda-item">
-                <div>
-                    <strong style="font-size:0.85rem;">${vlLiteFormatHora(c.hora)} · ${vlLiteEsc(c.mascota)}</strong><br>
-                    <span style="font-size:0.75rem; color:#64748b;">${vlLiteEsc(c.servicio)}</span>
-                </div>
-                <span class="vl-badge ${c.estado === 'AGENDADA' ? 'vl-badge-info' : c.estado === 'PENDIENTE' ? 'vl-badge-warn' : 'vl-badge-muted'}">${c.estado}</span>
-            </div>
-        `).join('');
+        // Hora, mascota, servicio y estado en zonas separadas: el estado nunca tapa el servicio
+        // y la hora no se parte (ver .vl-agenda-item en vl-v10.css).
+        el.innerHTML = '<div class="vl-agenda-lista">' + delDia.map(c => `
+            <a class="vl-agenda-item" href="/citas/${encodeURIComponent(c.idCita)}">
+                <span class="vl-agenda-hora">${vlLiteEsc(c.horaTexto || vlLiteFormatHora(c.hora))}</span>
+                <span class="vl-agenda-main">
+                    <strong>${vlLiteEsc(c.mascota)}</strong>
+                    <span class="vl-agenda-servicio">${vlLiteEsc(c.servicio)}</span>
+                </span>
+                <span class="vl-st ${vlLiteEsc(c.estadoClase)}">${vlLiteEsc(c.estadoEtiqueta || c.estado)}</span>
+            </a>
+        `).join('') + '</div>';
     }
 
     VlCalendarLite.render('mini-calendar', {

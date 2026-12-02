@@ -4,7 +4,7 @@
 <html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <body>
 <nav th:fragment="navbar" class="navbar">
-    <a th:href="@{/}" class="logo"><i class="fas fa-paw"></i> VetLink</a>
+    <a th:href="@{/}" class="logo"><img class="logo-img" th:src="@{/resource/marca/isologo.png}" alt="VetLink"></a>
     <div class="nav-menu">
         <a th:href="@{/#servicios}">Servicios</a>
         <a th:href="@{/#beneficios}">Beneficios</a>
@@ -12,11 +12,11 @@
     </div>
     <div class="nav-auth" id="nav-auth-slot">
         <th:block sec:authorize="!isAuthenticated()">
-            <a th:href="@{/login}" class="btn-login">Iniciar Sesión</a>
+            <a th:href="@{/login}" class="btn-login">Iniciar sesión</a>
             <a th:href="@{/registro}" class="btn-register">Registrarse</a>
         </th:block>
         <th:block sec:authorize="isAuthenticated()">
-            <a th:href="@{/dashboard}" class="btn-login"><i class="fas fa-columns"></i> Mi Panel</a>
+            <a th:href="@{/dashboard}" class="btn-login"><i class="fas fa-columns"></i> Mi panel</a>
             <a th:href="@{/dashboard}" class="btn-register" style="display:flex; align-items:center; gap:8px;">
                 <i class="fas fa-user-circle"></i> <span sec:authentication="principal.usuario.nombre">Usuario</span>
             </a>

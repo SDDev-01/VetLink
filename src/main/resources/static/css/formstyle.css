@@ -46,12 +46,12 @@
     align-items: center;
     justify-content: center;
     margin: 0 auto 15px;
-    font-size: 28px;
+    font-size: var(--fs-titulo);
     transform: rotate(-10deg);
 }
 
 .form-title {
-    font-size: 1.7rem;
+    font-size: var(--fs-titulo);
     font-weight: 800;
     color: var(--text-dark);
     letter-spacing: -0.5px;
@@ -62,7 +62,7 @@
 }
 
 .input-group label {
-    font-size: 0.85rem;
+    font-size: var(--fs-texto);
     font-weight: 700;
     color: var(--text-dark);
     margin-bottom: 8px;
@@ -75,7 +75,7 @@
     border: 2px solid var(--secondary-blue-border);
     padding: 14px 16px;
     border-radius: 12px;
-    font-size: 1rem;
+    font-size: var(--fs-texto);
     transition: all 0.3s ease;
     box-sizing: border-box;
 }
@@ -89,7 +89,7 @@
 
 .error-text {
     color: #ef4444;
-    font-size: 0.75rem;
+    font-size: var(--fs-texto);
     margin-top: 7px;
     padding: 5px 9px;
     border-radius: 8px;
@@ -107,7 +107,7 @@
     padding: 12px 15px;
     border-radius: 12px;
     margin: 15px 0;
-    font-size: 0.88rem;
+    font-size: var(--fs-texto);
     font-weight: 600;
     line-height: 1.4;
     text-align: left;
@@ -117,7 +117,7 @@
 .form-message::before {
     font-family: "Font Awesome 6 Free";
     font-weight: 900;
-    font-size: 0.95rem;
+    font-size: var(--fs-texto);
 }
 
 .alert-success {
@@ -168,10 +168,9 @@
 }
 
 .input-group label {
-    font-size: 0.85rem;
+    font-size: var(--fs-texto);
     font-weight: 700;
     color: var(--text-dark);
-    text-transform: uppercase; /* Les da un toque más serio/moderno */
     letter-spacing: 0.5px;
     display: flex;
     align-items: center;
@@ -180,12 +179,12 @@
 
 .input-group label i {
     color: var(--primary); /* El icono toma el azul de tu marca */
-    font-size: 0.9rem;
+    font-size: var(--fs-texto);
 }
 
 /* --- DISEÑO DE "¿OLVIDASTE TU CONTRASEÑA?" --- */
 .forgot-link {
-    font-size: 0.75rem;
+    font-size: var(--fs-texto);
     color: var(--text-muted);
     text-decoration: none;
     font-weight: 600;
@@ -206,7 +205,7 @@
     padding: 14px 16px;
     border-radius: 12px;
     font-family: 'Inter', sans-serif;
-    font-size: 0.95rem;
+    font-size: var(--fs-texto);
     color: var(--text-dark);
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     box-sizing: border-box;
@@ -234,7 +233,7 @@
 /* Mejora para los iconos de error dentro del span */
 .error-text i {
     margin-right: 4px;
-    font-size: 0.7rem;
+    font-size: var(--fs-texto);
 }
 /* ---- Extensiones VetLink: cuentas demo, utilidades de formulario ---- */
 .password-wrapper { position: relative; }
@@ -247,7 +246,7 @@
     border-top: 1px dashed #e2e8f0;
 }
 .demo-title {
-    font-size: 0.78rem;
+    font-size: var(--fs-texto);
     color: #94a3b8;
     font-weight: 700;
     margin-bottom: 10px;
@@ -260,7 +259,7 @@
     border: 1px solid #e2e8f0;
     background: #f8fafc;
     color: #2563eb;
-    font-size: 0.78rem;
+    font-size: var(--fs-texto);
     font-weight: 700;
     padding: 7px 14px;
     border-radius: 50px;
@@ -268,4 +267,4 @@
     transition: 0.2s;
 }
 .demo-chip:hover { background: #dbeafe; border-color: #bfdbfe; }
-.demo-accounts small { color: #94a3b8; font-size: 0.75rem; }
+.demo-accounts small { color: #94a3b8; font-size: var(--fs-texto); }

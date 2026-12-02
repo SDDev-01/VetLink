@@ -66,6 +66,9 @@ public abstract class PruebaWebBase {
 
     public static final String PASSWORD_PRUEBAS = "Clave12345";
 
+    /** Las cuentas de veterinaria exigen 8+ caracteres, una mayúscula y un símbolo (V10). */
+    public static final String PASSWORD_SEGURA_PRUEBAS = "Clave#12345";
+
     private static final AtomicInteger SECUENCIA = new AtomicInteger(1000);
 
     @Autowired protected MockMvc mockMvc;
@@ -123,7 +126,11 @@ public abstract class PruebaWebBase {
         return especieRepository.findAll().stream().findFirst().orElseGet(() -> crearEspecie("Perro"));
     }
 
+    /** La raza es única por especie (V9): si ya existe con ese nombre se reutiliza. */
     protected Raza crearRaza(Especie especie, String nombre) {
+        var existente = razaRepository.findByEspecie_IdEspecie(especie.getIdEspecie()).stream()
+                .filter(r -> r.getNombreRaza().equalsIgnoreCase(nombre)).findFirst();
+        if (existente.isPresent()) return existente.get();
         Raza r = new Raza();
         r.setEspecie(especie);
         r.setNombreRaza(nombre);
@@ -157,13 +164,25 @@ public abstract class PruebaWebBase {
     // Usuarios
     // ------------------------------------------------------------------
 
+    /** Sufijo único solo con letras (los nombres de personas no admiten números). */
+    protected static String letras(int n) {
+        StringBuilder sb = new StringBuilder();
+        int x = Math.max(n, 0);
+        do {
+            sb.insert(0, (char) ('a' + x % 26));
+            x = x / 26 - 1;
+        } while (x >= 0);
+        sb.setCharAt(0, Character.toUpperCase(sb.charAt(0)));
+        return sb.toString();
+    }
+
     protected Usuario crearUsuarioBase(String nombre) {
         int n = siguiente();
         Usuario u = new Usuario();
         u.setNumeroDocumento("DOC" + n);
         u.setTipoDocumento(tipoDocumento());
         u.setNombre(nombre);
-        u.setApellido("Prueba" + n);
+        u.setApellido("Prueba " + letras(n));
         u.setPassword(passwordEncoder.encode(PASSWORD_PRUEBAS));
         u.setEstado((byte) 1);
         u = usuarioRepository.save(u);
@@ -230,7 +249,7 @@ public abstract class PruebaWebBase {
 
     protected Mascota crearMascota(Usuario duenio, Especie especie, Raza raza) {
         Mascota m = new Mascota();
-        m.setNombre("Mascota" + siguiente());
+        m.setNombre("Mascota " + letras(siguiente()));
         m.setEspecie(especie);
         m.setRaza(raza);
         m.setGenero("M");
@@ -254,10 +273,56 @@ public abstract class PruebaWebBase {
         return citaRepository.save(c);
     }
 
-    /** Cita AGENDADA para mañana a las 10:00. */
+    /** Cita CONFIRMADA para mañana a las 10:00. */
     protected Cita crearCita(Mascota mascota, Usuario veterinario, Veterinaria clinica) {
         return crearCita(mascota, veterinario, clinica, LocalDate.now().plusDays(1),
-                LocalTime.of(10, 0), EstadoCita.AGENDADA);
+                LocalTime.of(10, 0), EstadoCita.CONFIRMADA);
+    }
+
+    /** Autoriza (APROBADO) al veterinario para atender el servicio. */
+    protected void autorizarServicio(Usuario veterinario, Servicio servicio) {
+        var vs = new com.vetlink.disponibilidad.model.VeterinarioServicio();
+        vs.setVeterinario(veterinario);
+        vs.setServicio(servicio);
+        vs.setEstado(com.vetlink.disponibilidad.model.EstadoAprobacion.APROBADO);
+        vs.setCreadoEn(java.time.LocalDateTime.now());
+        em.persist(vs);
+    }
+
+    /** Horario APROBADO del veterinario: todos los días entre las horas dadas. */
+    protected void horarioAprobado(Usuario veterinario, LocalTime inicio, LocalTime fin) {
+        for (int d = 1; d <= 7; d++) {
+            var h = new com.vetlink.disponibilidad.model.HorarioVeterinario();
+            h.setVeterinario(veterinario);
+            h.setDiaSemana(d);
+            h.setHoraInicio(inicio);
+            h.setHoraFin(fin);
+            h.setEstado(com.vetlink.disponibilidad.model.EstadoAprobacion.APROBADO);
+            h.setCreadoEn(java.time.LocalDateTime.now());
+            em.persist(h);
+        }
+    }
+
+    /** Servicio con el tipo de registro clínico indicado. */
+    protected Servicio crearServicio(String nombre, Servicio.TipoRegistro tipo) {
+        Servicio s = crearServicio(nombre);
+        s.setTipoRegistro(tipo);
+        return servicioRepository.save(s);
+    }
+
+    /** Cita de hoy, iniciada hace unos minutos y EN_ATENCION con el veterinario. */
+    protected Cita citaEnAtencion(Mascota mascota, Usuario veterinario, Veterinaria clinica, Servicio servicio) {
+        java.time.LocalDateTime hace = java.time.LocalDateTime.now().minusMinutes(5).withSecond(0).withNano(0);
+        Cita c = new Cita();
+        c.setMascota(mascota);
+        c.setVeterinario(veterinario);
+        c.setVeterinaria(clinica);
+        c.setServicio(servicio);
+        c.setFecha(hace.toLocalDate());
+        c.setHora(hace.toLocalTime());
+        c.setEstado(EstadoCita.EN_ATENCION);
+        c.setInicioAtencion(hace);
+        return citaRepository.save(c);
     }
 
     /** Historia clínica con la fecha de registro dada (null = registro antiguo, solo con año). */
@@ -289,10 +354,12 @@ public abstract class PruebaWebBase {
                         .param("apellido", "Admin")
                         .param("correo", "admin" + n + "@pruebas.vetlink")
                         .param("telefono", "3001234567")
-                        .param("password", PASSWORD_PRUEBAS)
-                        .param("confirmarPassword", PASSWORD_PRUEBAS)
+                        .param("password", PASSWORD_SEGURA_PRUEBAS)
+                        .param("confirmarPassword", PASSWORD_SEGURA_PRUEBAS)
                         .param("rol", "VETERINARIA")
-                        .param("nuevaVeterinaria.nit", "900" + n)
+                        .param("nuevaVeterinaria.nit", String.format("900%06d", n))
+                        .param("nuevaVeterinaria.servicios[0].idServicio", servicioPorDefecto().getIdServicio().toString())
+                        .param("nuevaVeterinaria.servicios[0].precio", "50000")
                         .param("nuevaVeterinaria.nombre", nombreClinica)
                         .param("nuevaVeterinaria.telefono", "6011234567")
                         .param("nuevaVeterinaria.correo", "clinica" + n + "@pruebas.vetlink")

@@ -114,7 +114,8 @@ cliente no puede falsificarlos.
 | `pasaporte` | FastAPI (`vetlink_fast`) | FastAPI |
 | `pasaporte_acceso` | FastAPI (`vetlink_fast`) | FastAPI |
 
-Permisos de `vetlink_fast` (los crea `database/init/00-init.sh`):
+Permisos de `vetlink_fast` (los aplica `scripts/migrate.sh` en cada arranque, desde
+`database/permisos_fastapi.sql` y `database/migrations/V8_permisos_fastapi.sql`):
 `SELECT, INSERT, UPDATE` sobre `pasaporte` y `pasaporte_acceso`; `SELECT` sobre
 las tablas y columnas de la sección 5. Sin `DELETE` ni `DROP`.
 
@@ -125,7 +126,7 @@ de `docs-service` las consulta todas.
 
 | Tabla | Columnas |
 |---|---|
-| `mascota` | `idMascota`, `nombre`, `idEspecie`, `idRaza`, `genero`, `fechaNacimiento`, `peso` |
+| `mascota` | `idMascota`, `nombre`, `idEspecie`, `idRaza`, `genero`, `fechaNacimiento`, `peso`; reportes PDF: también `situacion`, `estado` y `Tutor_idUsuario` (acceso del dueño: solo su mascota con `estado = 1`) |
 | `especie` | `idEspecie`, `nombreEspecie` |
 | `raza` | `idRaza`, `nombreRaza` |
 | `carnet_vacuna` | `idCarnet`, `idMascota`, `idVacuna`, `fechaAplicacion`, `proximaDosis`, `dosis` |
@@ -154,6 +155,8 @@ Notas:
 | `DB_USER` (`vetlink_fast`), `DB_PASSWORD` | FastAPI | Usuario de permisos limitados |
 | `INTERNAL_TOKEN` | FastAPI y Spring | Valor de `X-Internal-Token` |
 | `PUBLIC_BASE_URL` | FastAPI | Dirección pública que va en `url` y en el QR (para la demo con celular, la IP del portátil) |
+| `IP`, `NGINX_HTTP_PORT` | FastAPI y Spring | Con `PUBLIC_BASE_URL` vacía o de localhost, el QR usa `http://IP[:puerto]` (misma red) |
+| `USAR_PUBLIC_BASE_URL` | FastAPI y Spring | Interruptor: `true` = siempre `PUBLIC_BASE_URL`; `false` = siempre la IP; vacío = regla automática. Debe tener el mismo valor en los dos servicios |
 | `VETLINK_DOCS_BASE_URL` (`http://fastapi:8000`) | Spring | `vetlink.docs.base-url` |
 | `VETLINK_DOCS_INTERNAL_TOKEN` | Spring | `vetlink.docs.internal-token` (mismo valor que `INTERNAL_TOKEN`) |
 

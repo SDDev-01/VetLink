@@ -25,7 +25,7 @@ body {
 }
 
 .directory-header h1 {
-    font-size: 3rem;
+    font-size: var(--fs-titulo);
     font-weight: 800;
     line-height: 1.1;
     margin-bottom: 30px;
@@ -44,9 +44,8 @@ body {
     color: white;
     padding: 6px 16px;
     border-radius: 50px;
-    font-size: 0.7rem;
+    font-size: var(--fs-texto);
     font-weight: 800;
-    text-transform: uppercase;
     margin-bottom: 15px;
     display: inline-block;
 }
@@ -69,7 +68,7 @@ body {
     border: none;
     background: transparent;
     padding: 15px;
-    font-size: 1rem;
+    font-size: var(--fs-texto);
     outline: none;
 }
 
@@ -128,13 +127,13 @@ body {
     color: white;
     padding: 5px 12px;
     border-radius: 12px;
-    font-size: 0.8rem;
+    font-size: var(--fs-texto);
     font-weight: 700;
 }
 
 .vet-details { padding: 20px 10px; }
-.vet-details h3 { font-size: 1.2rem; margin-bottom: 5px; }
-.vet-details p { color: var(--text-light); font-size: 0.9rem; margin-bottom: 15px; }
+.vet-details h3 { font-size: var(--fs-subtitulo); margin-bottom: 5px; }
+.vet-details p { color: var(--text-light); font-size: var(--fs-texto); margin-bottom: 15px; }
 
 /* MAPA STICKY (AQUÍ ESTÁ LA CLAVE) */
 .map-sticky-wrapper {
@@ -165,7 +164,7 @@ body {
     border-radius: 20px;
     z-index: 1000;
     font-weight: 700;
-    font-size: 0.8rem;
+    font-size: var(--fs-texto);
     box-shadow: 0 10px 20px rgba(0,0,0,0.1);
 }
 

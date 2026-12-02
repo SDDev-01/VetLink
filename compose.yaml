@@ -5,17 +5,14 @@ services:
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
       MYSQL_DATABASE: ${MYSQL_DATABASE}
-      MYSQL_SPRING_PASSWORD: ${MYSQL_SPRING_PASSWORD}
-      MYSQL_FAST_PASSWORD: ${MYSQL_FAST_PASSWORD}
-      RUN_DEMO_SEED: ${RUN_DEMO_SEED:-false}
       # Hora de Colombia para NOW()/CURRENT_TIMESTAMP (Spring y FastAPI trabajan en esa zona).
       TZ: America/Bogota
     # Sin puertos publicados: solo Nginx sale al exterior.
     # Para depurar desde el equipo: docker compose -f compose.yaml -f compose.debug.yaml up
+    # MySQL solo crea la base vacía; las tablas, los datos y los usuarios de aplicación
+    # los crea el servicio «migrate» (scripts/migrate.sh).
     volumes:
       - mysql_data:/var/lib/mysql
-      - ./database:/database:ro,Z
-      - ./database/init/00-init.sh:/docker-entrypoint-initdb.d/00-init.sh:ro,Z
     networks:
       - vetlink_net
     healthcheck:
@@ -26,6 +23,37 @@ services:
       timeout: 10s
       retries: 10
       start_period: 30s
+
+  # Crea o actualiza la base (migraciones pendientes, datos demo, usuarios y permisos) y termina.
+  # Corre en cada «docker compose up»; si no hay nada pendiente, no cambia nada.
+  # Spring y FastAPI solo arrancan si termina con éxito (código 0).
+  # A mano: bash scripts/migrate.sh  (o --estado para ver las pendientes).
+  migrate:
+    image: mysql:8.4
+    restart: "no"
+    entrypoint: ["bash", "/vetlink/scripts/migrate.sh"]
+    environment:
+      VETLINK_MIGRATE_EN_CONTENEDOR: "1"
+      VETLINK_DATABASE_DIR: /vetlink/database
+      VETLINK_RESPALDOS_DIR: /vetlink/respaldos
+      DB_HOST: mysql
+      DB_PORT: "3306"
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_SPRING_PASSWORD: ${MYSQL_SPRING_PASSWORD}
+      MYSQL_FAST_PASSWORD: ${MYSQL_FAST_PASSWORD}
+      RUN_DEMO_SEED: ${RUN_DEMO_SEED:-false}
+      TZ: America/Bogota
+    volumes:
+      - ./database:/vetlink/database:ro,Z
+      - ./scripts:/vetlink/scripts:ro,Z
+      # Respaldo automático antes de aplicar migraciones sobre una base con datos.
+      - ./respaldos:/vetlink/respaldos:Z
+    networks:
+      - vetlink_net
+    depends_on:
+      mysql:
+        condition: service_healthy
 
   spring:
     build:
@@ -42,6 +70,14 @@ services:
       VETLINK_UPLOADS_DIR: /app/uploads
       VETLINK_DOCS_BASE_URL: http://fastapi:8000
       VETLINK_DOCS_INTERNAL_TOKEN: ${INTERNAL_TOKEN}
+      # URL pública (misma del QR): se usa para avisar si no es accesible desde Internet.
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost}
+      # DUE-04: con IP definida, los enlaces y QR usan http://IP[:NGINX_HTTP_PORT] (misma red).
+      IP: ${IP:-}
+      # true = el QR usa siempre PUBLIC_BASE_URL (túnel/dominio); false = siempre la IP; vacío = automático.
+      USAR_PUBLIC_BASE_URL: ${USAR_PUBLIC_BASE_URL:-}
+      NGINX_HTTP_PORT: ${NGINX_HTTP_PORT:-80}
+      VETLINK_ZONA_HORARIA: America/Bogota
       # Sin esto el JVM corre en UTC: LocalDate.now() se adelanta 5 h y las reglas
       # de citas (horas pasadas, atender solo hoy, edición 24 h) fallan desde las 19:00.
       TZ: America/Bogota
@@ -51,9 +87,12 @@ services:
       - vetlink_net
     # Spring no espera a FastAPI: si el servicio de pasaportes falla,
     # el resto de la aplicación sigue funcionando.
+    # Sí espera a «migrate»: si una migración falla, Spring no arranca contra una base a medias.
     depends_on:
       mysql:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
 
   fastapi:
     build:
@@ -67,8 +106,21 @@ services:
       DB_USER: vetlink_fast
       DB_PASSWORD: ${MYSQL_FAST_PASSWORD}
       INTERNAL_TOKEN: ${INTERNAL_TOKEN}
-      # Dirección que va dentro del QR. Para la demo con celular: la IP del portátil.
+      # Dirección que va dentro del QR. Debe ser pública (dominio con HTTPS o túnel) para que
+      # el QR abra desde datos móviles u otras redes; ver README, sección «QR accesible desde Internet».
       PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost}
+      # DUE-04: IP local del equipo; si PUBLIC_BASE_URL es localhost, el QR usa http://IP[:NGINX_HTTP_PORT].
+      IP: ${IP:-}
+      # true = el QR usa siempre PUBLIC_BASE_URL (túnel/dominio); false = siempre la IP; vacío = automático.
+      USAR_PUBLIC_BASE_URL: ${USAR_PUBLIC_BASE_URL:-}
+      NGINX_HTTP_PORT: ${NGINX_HTTP_PORT:-80}
+      VETLINK_ENTORNO: ${VETLINK_ENTORNO:-desarrollo}
+      PASAPORTE_DETALLE_CLINICO: ${PASAPORTE_DETALLE_CLINICO:-false}
+      # Logos de las veterinarias para el encabezado de los PDF (solo lectura).
+      UPLOADS_DIR: /uploads
+      TZ: America/Bogota
+    volumes:
+      - vetlink_uploads:/uploads:ro
     networks:
       - vetlink_net
     healthcheck:
@@ -84,6 +136,8 @@ services:
     depends_on:
       mysql:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
 
   nginx:
     image: nginx:1.30-alpine
@@ -95,6 +149,8 @@ services:
       NGINX_ENTRYPOINT_LOCAL_RESOLVERS: "1"
       # La plantilla se renderiza como /etc/nginx/nginx.conf completo.
       NGINX_ENVSUBST_OUTPUT_DIR: /etc/nginx
+      # Nginx lo inyecta hacia FastAPI en /api/reportes/ (nunca viene del navegador).
+      INTERNAL_TOKEN: ${INTERNAL_TOKEN}
 
     # Único puerto publicado al exterior. Podman rootless no puede usar
     # puertos < 1024 sin ajustar net.ipv4.ip_unprivileged_port_start:
@@ -115,6 +171,19 @@ services:
         condition: service_started
       fastapi:
         condition: service_started
+
+  # Túnel público opcional (HTTPS) para probar el QR desde datos móviles u otras redes sin
+  # abrir puertos: docker compose --profile tunel up -d tunel ; luego docker compose logs tunel
+  # muestra una URL https://....trycloudflare.com -> ponla en PUBLIC_BASE_URL y reinicia fastapi.
+  tunel:
+    image: docker.io/cloudflare/cloudflared:2024.12.2
+    profiles: ["tunel"]
+    restart: unless-stopped
+    command: tunnel --no-autoupdate --url http://nginx:80
+    networks:
+      - vetlink_net
+    depends_on:
+      - nginx
 
 networks:
   vetlink_net:
